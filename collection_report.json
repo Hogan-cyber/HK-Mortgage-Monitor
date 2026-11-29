@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-11-29T01:57:45+08:00",
+  "checked_at": "2026-11-30T02:31:19+08:00",
   "issues": [],
   "centaline_months": 178,
   "private_months": 178,
   "private_missing": [],
   "new_private_months": [],
   "status": "partial",
-  "duration_seconds": 116.3,
+  "duration_seconds": 116.2,
   "coverage": {
     "Centaline": {
       "start": "2012-01",
@@ -32,17 +32,17 @@
   },
   "macro_checks": {
     "M3": {
-      "checked_at": "2026-11-29T01:57:17.260235+08:00",
+      "checked_at": "2026-11-30T02:30:48.612204+08:00",
       "source": "https://www.hkma.gov.hk/media/eng/doc/market-data-and-statistics/monthly-statistical-bulletin/T020201.xls"
     },
     "HSBC Prime": {
-      "checked_at": "2026-11-29T01:57:20.433026+08:00",
+      "checked_at": "2026-11-30T02:30:51.987476+08:00",
       "source": "https://www.hsbc.com.hk/investments/market-information/hk/lending-rate/",
       "current_rate": 5.0,
       "history_fresh": true
     },
     "HIBOR Daily": {
-      "checked_at": "2026-11-29T01:57:20.433081+08:00",
+      "checked_at": "2026-11-30T02:30:51.987539+08:00",
       "source": "https://www.hkab.org.hk/",
       "expected_date": "2026-11-27",
       "holidays_skipped": [],
