@@ -15678,5 +15678,101 @@
     "url": "https://www.centamortgage.com/information/detail/2026年9月樓按巿佔率分析_194486",
     "text": "月內資助性房屋按揭登記按月大幅減少63.6%至1,123宗",
     "retrieval": "article_html"
+  },
+  {
+    "month": "2026-10",
+    "field": "私人住宅现楼宗数",
+    "value": 4316,
+    "url": "https://hk.centanet.com/info/property-news/研究報告/按揭合約登記統計分析-2026年10月-中銀整體市佔續低於三成創半年新低-上商首次進佔五大-估計全年二手私人住宅現樓按揭約2.7萬宗-創5年高位/195519",
+    "text": "2026年10月登記私人住宅現樓按揭4,316宗",
+    "retrieval": "article_html"
+  },
+  {
+    "month": "2026-10",
+    "field": "现楼按揭宗数",
+    "value": 5268,
+    "url": "https://hk.centanet.com/info/property-news/研究報告/按揭合約登記統計分析-2026年10月-中銀整體市佔續低於三成創半年新低-上商首次進佔五大-估計全年二手私人住宅現樓按揭約2.7萬宗-創5年高位/195519",
+    "text": "2026年10月登記樓宇按揭合約(不包括樓花)5,268宗",
+    "retrieval": "article_html"
+  },
+  {
+    "month": "2026-10",
+    "field": "楼花按揭宗数",
+    "value": 268,
+    "url": "https://hk.centanet.com/info/property-news/研究報告/按揭合約登記統計分析-2026年10月-中銀整體市佔續低於三成創半年新低-上商首次進佔五大-估計全年二手私人住宅現樓按揭約2.7萬宗-創5年高位/195519",
+    "text": "10月登記私人住宅樓花按揭268宗",
+    "retrieval": "article_html"
+  },
+  {
+    "month": "2026-10",
+    "field": "资助房屋宗数",
+    "value": 659,
+    "url": "https://hk.centanet.com/info/property-news/研究報告/按揭合約登記統計分析-2026年10月-中銀整體市佔續低於三成創半年新低-上商首次進佔五大-估計全年二手私人住宅現樓按揭約2.7萬宗-創5年高位/195519",
+    "text": "10月登記居屋、夾屋、租置計劃按揭合約659宗",
+    "retrieval": "article_html"
+  },
+  {
+    "month": "2026-10",
+    "field": "私人住宅现楼宗数",
+    "value": 4316,
+    "url": "https://hkcms.centanet.com/umbraco/api/attachment/downloadfile?articleid=195519&filename=0899e7dc-323d-4d8b-b4c5-f454ed060ae1.pdf",
+    "text": "2026-10 | 私人住宅現樓 | 4,316",
+    "retrieval": "official_attachment"
+  },
+  {
+    "month": "2026-09",
+    "field": "私人住宅现楼宗数",
+    "value": 5944,
+    "url": "https://hkcms.centanet.com/umbraco/api/attachment/downloadfile?articleid=195519&filename=0899e7dc-323d-4d8b-b4c5-f454ed060ae1.pdf",
+    "text": "2026-09 | 私人住宅現樓 | 5,944",
+    "retrieval": "official_attachment"
+  },
+  {
+    "month": "2026-10",
+    "field": "资助房屋宗数",
+    "value": 659,
+    "url": "https://hkcms.centanet.com/umbraco/api/attachment/downloadfile?articleid=195519&filename=0899e7dc-323d-4d8b-b4c5-f454ed060ae1.pdf",
+    "text": "2026-10 | 居屋、夾屋、租置計劃 | 659",
+    "retrieval": "official_attachment"
+  },
+  {
+    "month": "2026-09",
+    "field": "资助房屋宗数",
+    "value": 1123,
+    "url": "https://hkcms.centanet.com/umbraco/api/attachment/downloadfile?articleid=195519&filename=0899e7dc-323d-4d8b-b4c5-f454ed060ae1.pdf",
+    "text": "2026-09 | 居屋、夾屋、租置計劃 | 1,123",
+    "retrieval": "official_attachment"
+  },
+  {
+    "month": "2026-10",
+    "field": "现楼按揭宗数",
+    "value": 5268,
+    "url": "https://hkcms.centanet.com/umbraco/api/attachment/downloadfile?articleid=195519&filename=0899e7dc-323d-4d8b-b4c5-f454ed060ae1.pdf",
+    "text": "2026-10 | 樓宇按揭合約總數 | 5,268",
+    "retrieval": "official_attachment"
+  },
+  {
+    "month": "2026-09",
+    "field": "现楼按揭宗数",
+    "value": 7353,
+    "url": "https://hkcms.centanet.com/umbraco/api/attachment/downloadfile?articleid=195519&filename=0899e7dc-323d-4d8b-b4c5-f454ed060ae1.pdf",
+    "text": "2026-09 | 樓宇按揭合約總數 | 7,353",
+    "retrieval": "official_attachment"
+  },
+  {
+    "month": "2026-10",
+    "field": "楼花按揭宗数",
+    "value": 268,
+    "url": "https://hkcms.centanet.com/umbraco/api/attachment/downloadfile?articleid=195519&filename=0899e7dc-323d-4d8b-b4c5-f454ed060ae1.pdf",
+    "text": "2026-10 | 私人住宅樓花 | 268",
+    "retrieval": "official_attachment"
+  },
+  {
+    "month": "2026-09",
+    "field": "楼花按揭宗数",
+    "value": 600,
+    "url": "https://hkcms.centanet.com/umbraco/api/attachment/downloadfile?articleid=195519&filename=0899e7dc-323d-4d8b-b4c5-f454ed060ae1.pdf",
+    "text": "2026-09 | 私人住宅樓花 | 600",
+    "retrieval": "official_attachment"
   }
 ]
