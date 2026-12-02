@@ -15774,5 +15774,29 @@
     "url": "https://hkcms.centanet.com/umbraco/api/attachment/downloadfile?articleid=195519&filename=0899e7dc-323d-4d8b-b4c5-f454ed060ae1.pdf",
     "text": "2026-09 | 私人住宅樓花 | 600",
     "retrieval": "official_attachment"
+  },
+  {
+    "month": "2026-11",
+    "field": "现楼按揭宗数",
+    "value": 5857,
+    "url": "https://www.centamortgage.com/information/detail/2026年11月樓按巿佔率分析_195580",
+    "text": "2026年11月份現樓按揭錄得5,857宗",
+    "retrieval": "article_html"
+  },
+  {
+    "month": "2026-11",
+    "field": "楼花按揭宗数",
+    "value": 308,
+    "url": "https://www.centamortgage.com/information/detail/2026年11月樓按巿佔率分析_195580",
+    "text": "11月份樓花按揭登記量共308宗",
+    "retrieval": "article_html"
+  },
+  {
+    "month": "2026-11",
+    "field": "资助房屋宗数",
+    "value": 1509,
+    "url": "https://www.centamortgage.com/information/detail/2026年11月樓按巿佔率分析_195580",
+    "text": "資助性房屋按揭登記按月大升129%至1,509宗",
+    "retrieval": "article_html"
   }
 ]
