@@ -1,4 +1,4 @@
-"""Regression checks for dating the mortgage residual by the HKMA drawdown month."""
+"""Regression checks for the four-column workbook and published monthly series."""
 import calendar
 from datetime import date, timedelta
 from pathlib import Path
@@ -6,42 +6,60 @@ import tempfile
 import unittest
 
 from openpyxl import Workbook, load_workbook
+from openpyxl.styles import PatternFill
 
 import update_mortgage_data as updater
 
 
-def legacy_workbook(path):
+LEGACY_HEADERS = {
+    1: ("Date", "非银行贷款宗数", "真实买卖总数"),
+    2: ("估算放款月（HKMA）", "非银行按揭估算差额（宗）", "银行购房放款估算（宗）", "中原登记月"),
+}
+RAW_SHEETS = ("中原按揭", "HKMA", "土地注册处", "M3", "HSBC Prime", "HIBOR Daily")
+
+
+def legacy_workbook(path, version):
     book = Workbook()
     registrations = book.active
     registrations.title = "中原按揭"
     registrations.append(updater.SOURCE_HEADERS[registrations.title])
     for row in [
-        ("2025-12", 10, 2),
-        ("2026-01", 70, 6),
-        ("2026-02", 0, 0),
-        ("2026-03", None, 3),
-        ("2026-04", 8, 2),
+        ("2016-12", 100, 1),
+        ("2017-01", 70, 6),
+        ("2017-02", 0, 0),
+        ("2017-03", None, 3),
+        ("2017-04", 8, 2),
+        ("2017-06", 99, 1),  # May has no row. June cannot be paired to April.
     ]:
         registrations.append(row)
     bank = book.create_sheet("HKMA")
     bank.append(updater.SOURCE_HEADERS["HKMA"])
-    # Approvals split (2 + 3) / 10 gives a 50% purchase share.
-    for month, draws in [("2025-11", 0), ("2025-12", 80), ("2026-01", 30),
-                         ("2026-02", 20), ("2026-03", None), ("2026-04", 10)]:
+    # Purchase approvals (2 + 3) / 10 give a 50% estimated purchase share.
+    for month, draws in [("2016-12", 80), ("2017-01", 30), ("2017-02", 0),
+                         ("2017-03", None), ("2017-04", 10)]:
         bank.append((month, 40, 10, 100, 2, 3, 5, 20, 30, 50, draws))
     registry = book.create_sheet("土地注册处")
     registry.append(updater.SOURCE_HEADERS[registry.title])
+    for name, headers in updater.MACRO_LAYOUT.items():
+        book.create_sheet(name).append(headers)
     sheet = book.create_sheet("非银行")
-    sheet.append(("Date", "非银行贷款宗数", "真实买卖总数"))
-    # The old December residual used November's bank cell, while C3 was December.
-    sheet.append(("2025-11", None, "=(HKMA!E2+HKMA!F2)/HKMA!C2*HKMA!K2"))
-    sheet.append(("2025-12", "=SUM(中原按揭!B2:C2)-C2", "=(HKMA!E3+HKMA!F3)/HKMA!C3*HKMA!K3"))
+    sheet.append(LEGACY_HEADERS[version])
+    december = ["2016-12", None, "=(HKMA!E2+HKMA!F2)/HKMA!C2*HKMA!K2"]
+    january = ["2017-01", "=SUM(中原按揭!B3:C3)-C2", "=(HKMA!E3+HKMA!F3)/HKMA!C3*HKMA!K3"]
+    if version == 2:
+        december[1] = "=SUM(中原按揭!B3:C3)-C2"
+        january[1] = "=SUM(中原按揭!B4:C4)-C3"
+        december.append("2017-01")
+        january.append("2017-02")
+    sheet.append(december)
+    sheet.append(january)
     sheet["E7"], sheet["F7"] = "Notes:", "Estimation Result"
+    sheet["F7"].fill = PatternFill("solid", fgColor="FFC000")
     book.save(path)
     book.close()
 
 
-def sheet_values(path, names, *, formulas=False):
+def read_sheets(path, names, *, formulas=False):
     book = load_workbook(path, read_only=True, data_only=not formulas)
     try:
         return {name: list(book[name].values) for name in names}
@@ -49,66 +67,101 @@ def sheet_values(path, names, *, formulas=False):
         book.close()
 
 
+def monthly_rows(sheet):
+    return {row[0]: row[1:4] for row in sheet[1:] if row[0]}
+
+
 class DrawdownMonthTests(unittest.TestCase):
-    def test_legacy_migration_and_repeat_refresh_preserve_calendar_and_missingness(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "hk_mortgage_data.xlsx"
-            legacy_workbook(path)
-            unchanged = sheet_values(path, ["HKMA", "中原按揭", "土地注册处"])
-            updater.recalculate_existing(path)
-            first = sheet_values(path, ["非银行"])["非银行"]
-            monthly = {row[0]: row[1:4] for row in first[1:] if row[0]}
-            self.assertEqual(monthly["2025-11"], (12, 0, "2025-12"))
-            self.assertEqual(monthly["2025-12"], (36, 40, "2026-01"))
-            self.assertEqual(monthly["2026-01"], (-15, 15, "2026-02"))
-            self.assertIsNone(monthly["2026-02"][0])   # Missing completed registrations.
-            self.assertIsNone(monthly["2026-03"][0])   # Missing drawdowns.
-            self.assertIsNone(monthly["2026-03"][1])
-            self.assertEqual(monthly["2026-04"], (None, 5, None))  # May has not arrived.
-            self.assertEqual(first[6][4:6], ("Notes:", "Estimation Result"))
+    def test_both_migrations_repeated_refresh_and_sparse_inputs(self):
+        for version in LEGACY_HEADERS:
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "hk_mortgage_data.xlsx"
+                legacy_workbook(path, version)
+                old_bytes = path.read_bytes()
+                with self.assertRaisesRegex(ValueError, "--recalculate-only"):
+                    updater.dashboard_snapshot(path)
+                self.assertEqual(path.read_bytes(), old_bytes)
+                unchanged = read_sheets(path, RAW_SHEETS)
+                updater.recalculate_existing(path)
+                values = read_sheets(path, ["非银行"])["非银行"]
+                formulas = read_sheets(path, ["非银行"], formulas=True)["非银行"]
+                monthly = monthly_rows(values)
+                self.assertEqual(monthly["2016-12"], (36, 40, None))
+                self.assertEqual(monthly["2017-01"], (-15, 15, 76))
+                self.assertEqual(monthly["2017-02"], (None, 0, 0))
+                self.assertEqual(monthly["2017-03"], (None, None, None))
+                self.assertEqual(monthly["2017-04"], (None, 5, 10))
+                self.assertEqual(monthly["2017-06"], (None, None, 100))
+                snapshot = updater.dashboard_snapshot(path)
+                self.assertEqual(snapshot["schemaVersion"], 3)
+                self.assertEqual(
+                    snapshot["series"]["nonbank"],
+                    [[month, *cells] for month, cells in monthly.items()],
+                )
+                self.assertEqual(snapshot["series"]["nonbank"][-1], ["2017-06", None, None, 100])
+                self.assertEqual(values[6][4:6], ("Notes:", "Estimation Result"))
 
-            formulas = sheet_values(path, ["非银行"], formulas=True)["非银行"]
-            december_index = next(i for i, row in enumerate(formulas) if row[0] == "2025-12")
-            # Check Excel's actual references as well as the saved numeric caches:
-            # January registrations (row 3) minus December bank purchases (same row).
-            self.assertEqual(formulas[december_index][1], f"=SUM(中原按揭!B3:C3)-C{december_index + 1}")
-            self.assertEqual(formulas[december_index][2], "=(HKMA!E3+HKMA!F3)/HKMA!C3*HKMA!K3")
+                rows = {row[0]: i for i, row in enumerate(formulas[1:], 2) if row[0]}
+                dec, jan = rows["2016-12"], rows["2017-01"]
+                self.assertEqual(formulas[dec - 1][1], f"=D{jan}-C{dec}")
+                self.assertEqual(formulas[dec - 1][2], "=(HKMA!E2+HKMA!F2)/HKMA!C2*HKMA!K2")
+                self.assertIsNone(formulas[dec - 1][3])
+                self.assertEqual(formulas[jan - 1][3].replace("'", ""), "=SUM(中原按揭!B3:C3)")
 
-            # Exercise the standard collection writer on an already migrated workbook.
-            updater.write_xlsx({}, {}, {}, path)
-            self.assertEqual(sheet_values(path, unchanged), unchanged)
-            self.assertEqual(sheet_values(path, ["非银行"])["非银行"], first)
-            self.assertEqual(sheet_values(path, ["非银行"], formulas=True)["非银行"], formulas)
+                # The routine daily writer must also work with the already migrated layout.
+                updater.write_xlsx({}, {}, {}, path)
+                self.assertEqual(read_sheets(path, RAW_SHEETS), unchanged)
+                self.assertEqual(read_sheets(path, ["非银行"])["非银行"], values)
+                self.assertEqual(read_sheets(path, ["非银行"], formulas=True)["非银行"], formulas)
+                book = load_workbook(path)
+                try:
+                    sheet = book["非银行"]
+                    self.assertEqual(sheet["F7"].fill.fgColor.rgb[-6:], "FFC000")
+                    self.assertEqual(sheet.cell(jan, 4).number_format, "#,##0")
+                    for column in (2, 3):
+                        self.assertEqual(sheet.cell(jan, column).number_format, "#,##0.00")
+                finally:
+                    book.close()
 
-            # May's registrations arrive before the May HKMA survey. Only April gets filled.
-            updater.write_xlsx({"2026-05": {"现楼按揭宗数": 1, "楼花按揭宗数": 4}}, {}, {}, path)
-            extended = sheet_values(path, ["非银行"])["非银行"]
-            new_monthly = {row[0]: row[1:4] for row in extended[1:] if row[0]}
-            self.assertEqual(new_monthly.pop("2026-04"), (0, 5, "2026-05"))
-            self.assertEqual(new_monthly, {k: v for k, v in monthly.items() if k != "2026-04"})
+                # An arriving missing registration month can yield a genuine zero residual.
+                updater.write_xlsx({"2017-05": {"现楼按揭宗数": 1, "楼花按揭宗数": 4}}, {}, {}, path)
+                updated = monthly_rows(read_sheets(path, ["非银行"])["非银行"])
+                self.assertEqual(updated["2017-04"], (0, 5, 10))
+                self.assertEqual(updated["2017-05"], (None, None, 5))
 
-    def test_published_residuals_reconcile_to_same_month_bank_and_next_month_registrations(self):
+    def test_workbook_history_reconciles_to_the_source_rows(self):
+        # Recalculate an isolated copy, so either a pre-migration or v3 baseline works.
         source = Path(__file__).resolve().parents[1] / "hk_mortgage_data.xlsx"
-        series = updater.dashboard_snapshot(source)["series"]
-        bank = {row[0]: row for row in series["bank"]}
-        registrations = {row[0]: row for row in series["registrations"]}
-        output = {row[0]: row for row in series["nonbank"]}
-        self.assertEqual(set(output), set(bank))
-        for month, b in bank.items():
+        with tempfile.TemporaryDirectory() as directory:
+            preview = Path(directory) / source.name
+            preview.write_bytes(source.read_bytes())
+            original = read_sheets(source, RAW_SHEETS)
+            updater.recalculate_existing(preview)
+            self.assertEqual(read_sheets(preview, RAW_SHEETS), original)
+            result = read_sheets(preview, ["非银行"])["非银行"]
+        bank = {row[0]: row for row in original["HKMA"][1:]}
+        registrations = {row[0]: row for row in original["中原按揭"][1:]}
+        output = monthly_rows(result)
+        required_months = set(bank) | {m for m in registrations if m >= "2017-01"}
+        self.assertTrue(required_months.issubset(output))
+        for month, (residual, purchases, reg_total) in output.items():
             with self.subTest(month=month):
-                first = date.fromisoformat(month + "-01")
-                month_days = calendar.monthrange(first.year, first.month)[1]
-                following = (first + timedelta(days=month_days)).strftime("%Y-%m")
-                _, residual, purchases, registration_month = output[month]
-                next_registration = registrations.get(following)
-                self.assertEqual(registration_month, following if next_registration else None)
-                if any(b[i] is None for i in (2, 4, 5, 10)) or b[2] == 0:
+                raw = registrations.get(month)
+                if month >= "2017-01" and raw and None not in raw[1:3]:
+                    self.assertEqual(reg_total, sum(raw[1:3]))
+                else:
+                    self.assertIsNone(reg_total)
+                b = bank.get(month)
+                if not b or any(b[i] is None for i in (2, 4, 5, 10)) or not b[2]:
                     self.assertIsNone(purchases)
                     self.assertIsNone(residual)
                     continue
-                expected_bank = b[10] * (b[4] + b[5]) / b[2]
-                self.assertAlmostEqual(purchases, expected_bank)
-                if not next_registration or None in next_registration[1:3]:
+                expected = b[10] * (b[4] + b[5]) / b[2]
+                self.assertAlmostEqual(purchases, expected)
+                first = date.fromisoformat(month + "-01")
+                following = (first + timedelta(days=calendar.monthrange(first.year, first.month)[1])).strftime("%Y-%m")
+                next_total = output.get(following, (None, None, None))[2]
+                if next_total is None:
                     self.assertIsNone(residual)
                 else:
-                    self.assertAlmostEqual(residual, sum(next_registration[1:3]) - expected_bank)
+                    self.assertAlmostEqual(residual, next_total - expected)

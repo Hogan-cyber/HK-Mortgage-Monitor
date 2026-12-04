@@ -53,7 +53,9 @@ class PublicationTests(unittest.TestCase):
             pattern=r'(<script id="workbook-data" type="application/json">)(.*?)(</script>)'
             match=re.search(pattern,text,re.S)
             data=json.loads(match[2])
-            data['series']['registrations'][0][1]=123456
+            # A copied revision must not hide a different same-month Centaline total.
+            row = next(row for row in data['series']['nonbank'] if row[3] is not None)
+            row[3] = 0 if row[3] else 1
             html.write_text(text[:match.start(2)]+json.dumps(data)+text[match.end(2):],encoding='utf-8')
             with self.assertRaises(ValueError): publisher.build_site(root)
             self.assertFalse((root/'site').exists())

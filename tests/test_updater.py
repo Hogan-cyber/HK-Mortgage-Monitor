@@ -11,6 +11,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from openpyxl import load_workbook
+
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('offline_updater', ROOT / 'update_mortgage_data.py')
 updater = importlib.util.module_from_spec(spec)
@@ -103,11 +105,16 @@ class OfflineDashboardTests(unittest.TestCase):
             result=subprocess.run([sys.executable,str(base/'update_mortgage_data.py'),'--recalculate-only'],cwd=base.parent,capture_output=True,text=True,encoding="utf-8")
             self.assertEqual(result.returncode,0,result.stderr)
             html=(base/'HK_Mortgage_Dashboard.html').read_text(encoding="utf-8")
-            rows=json.loads(re.search(PATTERN,html,re.S).group(1))['series']['nonbank']
-            october=next(row for row in rows if row[0]=='2026-10')
-            source_rows = updater.dashboard_snapshot(ROOT/'hk_mortgage_data.xlsx')['series']['nonbank']
-            expected = next(row for row in source_rows if row[0]=='2026-10')
-            self.assertEqual(october, expected)
+            snapshot = json.loads(re.search(PATTERN, html, re.S).group(1))
+            self.assertEqual(snapshot['schemaVersion'], 3)
+            workbook = load_workbook(base/'hk_mortgage_data.xlsx', read_only=True, data_only=True)
+            try:
+                expected = [list(row) for row in workbook['非银行'].iter_rows(
+                    min_row=2, max_col=4, values_only=True
+                ) if row[0] is not None]
+            finally:
+                workbook.close()
+            self.assertEqual(snapshot['series']['nonbank'], expected)
             self.assertTrue((base/'hk_mortgage_data.previous.xlsx').is_file())
 
 
