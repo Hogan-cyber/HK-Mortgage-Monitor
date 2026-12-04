@@ -1,0 +1,36 @@
+name: Test Python client
+on:
+  push:
+    paths:
+      - 'python/**'
+      - 'package_tests/**'
+      - 'packages/**'
+      - 'pyproject.toml'
+      - '.github/workflows/python-client.yml'
+  pull_request:
+    paths:
+      - 'python/**'
+      - 'package_tests/**'
+      - 'packages/**'
+      - 'pyproject.toml'
+      - '.github/workflows/python-client.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  client:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install the client with the residential reader
+        run: python -m pip install ".[residential]"
+      - name: Test workbook reads, filters and caching
+        run: python -m unittest discover -s package_tests -v

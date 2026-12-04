@@ -9,6 +9,18 @@ Share the dashboard link with colleagues. Viewing requires only a browser: no ac
 | Overview | HSBC prime rate, daily HIBOR by tenor, and M3 money supply |
 | Mortgage | Centaline registrations, HKMA bank mortgage activity, Land Registry documents, and the workbook's non-bank residual estimate |
 
+## Python access
+
+The optional Python package reads the published workbook into pandas. Open the [Python guide for Jupyter and Spyder](PYTHON.md) for installation, indicator names, cached reads and access to the Residential Dataset.
+
+```python
+from hk_mortgage_monitor import Monitor
+
+data = Monitor()
+data.overview()
+df = data.history(group="Monitor bank mortgages", start="2026-01", end="2026-10")
+```
+
 ## Automatic updates
 
 GitHub Actions retrieves source releases **daily at 18:00 Hong Kong time (10:00 UTC)**, updates the workbook, regenerates the dashboard, verifies every embedded data group against the saved workbook, and publishes to GitHub Pages. Your computer does not need to be running. The collection and publication code runs independently without an AI service.

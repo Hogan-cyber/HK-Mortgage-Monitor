@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hk-mortgage-monitor"
+version = "0.1.0"
+description = "Pandas access to the Hong Kong Mortgage Monitor workbook and residential property data"
+readme = "PYTHON.md"
+requires-python = ">=3.10"
+dependencies = ["pandas>=2.2,<4", "openpyxl>=3.1,<4"]
+
+[project.optional-dependencies]
+residential = ["pyarrow>=18,<27"]
+
+[project.urls]
+Repository = "https://github.com/Hogan-cyber/HK-Mortgage-Monitor"
+Dashboard = "https://hogan-cyber.github.io/HK-Mortgage-Monitor/"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["python"]
+include = ["hk_mortgage_monitor*"]
