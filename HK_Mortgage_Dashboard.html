@@ -49,11 +49,12 @@ select { border: 1px solid #b8c9d7; background: white; color: var(--ink); border
 .card.estimate { background: #eef8f4; border-color: #bfdcd2; }
 .card-label { color: var(--muted); font-size: 12px; font-weight: 620; line-height: 1.4; }
 .card-value { font-size: clamp(21px,3.2vw,31px); font-weight: 660; letter-spacing: -.036em; margin: 9px 0 5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.card-unit { font-size: 13px; line-height: 1.4; font-weight: 650; color: var(--ink); margin: 0 0 7px; }
 .card-date { font-size: 12px; line-height: 1.35; color: var(--muted); }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 17px; margin-bottom: 18px; }
 .panel { padding: 17px 19px 15px; min-width: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
 .full { grid-column: 1 / -1; }
-.chart-head { display: flex; justify-content: space-between; align-items: start; gap: 9px; margin-bottom: 10px; }
+.chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 9px; margin-bottom: 10px; }
 .canvas-box { position: relative; height: 245px; min-width: 0; overflow: hidden; }
 .canvas-box canvas { display: block; max-width: 100%; }
 .full .canvas-box { height: 270px; }
@@ -190,9 +191,11 @@ function escapeText(text) {
   })[char]);
 }
 
-function card(label, value, date, css = "") {
+function card(label, value, date, css = "", unit = "") {
   return '<article class="card ' + css + '"><div class="card-label">' + escapeText(label)
-    + '</div><p class="card-value">' + escapeText(value) + '</p><div class="card-date">'
+    + '</div><p class="card-value">' + escapeText(value) + '</p>'
+    + (unit ? '<div class="card-unit">' + escapeText(unit) + '</div>' : '')
+    + '<div class="card-date">'
     + escapeText(date) + '</div></article>';
 }
 
@@ -263,6 +266,7 @@ function chart(id, rows, datasets, options = {}) {
         y: {
           stacked: options.stacked || false,
           beginAtZero: type === "bar" || options.zero === true,
+          title: {display: Boolean(options.axisUnit), text: options.axisUnit, font: {weight: "600"}},
           grid: {
             color: context => context.tick && context.tick.value === 0 ? "#b0bfcb" : "#e7eef3",
           },
@@ -332,21 +336,21 @@ function overview(data) {
   document.getElementById("overview").innerHTML =
     viewHeader("Overview", "overview", "Money supply and interest rates")
     + '<div class="cards">'
-    + card("HSBC prime rate", prime ? format(prime[1], 3) + "%" : "—", prime ? "Effective " + dayLabel(prime[0]) : "Unavailable")
-    + card("Overnight HIBOR", on ? format(on[1], 5) + "%" : "—", on ? "Fixing " + dayLabel(on[0]) : "Unavailable")
-    + card("1-month HIBOR", oneMonth ? format(oneMonth[3], 5) + "%" : "—", oneMonth ? "Fixing " + dayLabel(oneMonth[0]) : "Unavailable")
-    + card("Hong Kong dollar M3", latestM3 ? "HK$" + format(latestM3[1] / 1e6, 2) + "tn" : "—", latestM3 ? monthLabel(latestM3[0]) : "Unavailable")
+    + card("HSBC prime rate", prime ? format(prime[1], 3) + "%" : "—", prime ? "Effective " + dayLabel(prime[0]) : "Unavailable", "", "Interest rate per year")
+    + card("Overnight HIBOR", on ? format(on[1], 5) + "%" : "—", on ? "Fixing " + dayLabel(on[0]) : "Unavailable", "", "Interest rate per year")
+    + card("1-month HIBOR", oneMonth ? format(oneMonth[3], 5) + "%" : "—", oneMonth ? "Fixing " + dayLabel(oneMonth[0]) : "Unavailable", "", "Interest rate per year")
+    + card("Hong Kong dollar M3", latestM3 ? format(latestM3[1] / 1e6, 2) : "—", latestM3 ? monthLabel(latestM3[0]) : "Unavailable", "", "Money supply (HK$ trillion)")
     + '</div><div class="grid">'
-    + panel("hibor", "Daily HIBOR fixings", "Percent per year · " + (recentDaily.length ? dayLabel(recentDaily[0][0]) + " – " + dayLabel(recentDaily.at(-1)[0]) : "Unavailable"), true, hibs, chips)
+    + panel("hibor", "Daily HIBOR fixings", "Interest rate (% per year) · " + (recentDaily.length ? dayLabel(recentDaily[0][0]) + " – " + dayLabel(recentDaily.at(-1)[0]) : "Unavailable"), true, hibs, chips)
     + panel("m3", "Money supply M3", "HK$ trillion · " + span(history))
-    + panel("prime", "HSBC prime rate", "Percent per year · effective rates")
+    + panel("prime", "HSBC prime rate", "Interest rate (% per year) · effective rates")
     + '</div>';
   chart("hibor", recentDaily, tenorNames.flatMap((name, i) => state.tenors.has(i) ? [series(name, i + 1, colors[i])] : []),
-    {daily: true, tickSuffix: "%", unit: "%", precision: 5});
+    {daily: true, tickSuffix: "%", unit: "% per year", axisUnit: "Interest rate (% per year)", precision: 5});
   chart("m3", history, [series("All currencies", 2, colors[1], 1e-6), series("Hong Kong dollar", 1, colors[0], 1e-6)],
-    {unit: " HK$tn", precision: 3});
+    {unit: " HK$ trillion", axisUnit: "Money supply (HK$ trillion)", precision: 3});
   chart("prime", step, [series("HSBC prime", 1, colors[1], 1, {stepped: "before"})],
-    {daily: true, tickSuffix: "%", unit: "%", precision: 3});
+    {daily: true, tickSuffix: "%", unit: "% per year", axisUnit: "Interest rate (% per year)", precision: 3});
 }
 
 function mortgage(data) {
@@ -364,11 +368,11 @@ function mortgage(data) {
   const housing = state.registrationsGroup === "housing";
   const average = state.drawdownMeasure === "average";
   const columns = amount ? [7, 8, 9] : [4, 5, 6];
-  const metricSelect = select("Measure", "approvals-unit", [["count", "Loans"], ["amount", "HK$ billion"]], state.approvalsUnit);
+  const metricSelect = select("Measure", "approvals-unit", [["count", "Number of mortgages"], ["amount", "Loan amount (HK$ billion)"]], state.approvalsUnit);
   const registrationSelect = select("Breakdown", "registrations-group",
     [["market", "Completed and off-plan"], ["housing", "Completed by housing type"]], state.registrationsGroup);
   const valueSelect = select("Measure", "drawdown-measure",
-    [["total", "Total drawn down"], ["average", "Average approved loan"]], state.drawdownMeasure);
+    [["total", "Total amount (HK$ billion)"], ["average", "Average amount (HK$ million)"]], state.drawdownMeasure);
   const registrationMap = new Map(data.registrations.map(row => [row[0], row]));
   const estimateMap = new Map(data.nonbank.map(row => [row[0], row]));
   const detail = estimated.filter(row => isNumber(row[1])).slice(-12).reverse().map(row => {
@@ -381,40 +385,40 @@ function mortgage(data) {
   document.getElementById("mortgage").innerHTML =
     viewHeader("Mortgage", "mortgage", "Mortgage registrations, bank activity and the workbook estimate")
     + '<div class="cards">'
-    + card("Completed and off-plan registrations", registered ? format(registered[1] + registered[2]) : "—", registered ? monthLabel(registered[0]) + " · Centaline" : "Unavailable")
-    + card("Bank drawdowns", drawn ? format(drawn[10]) : "—", drawn ? monthLabel(drawn[0]) + " · HKMA" : "Unavailable")
-    + card("Estimated bank purchase drawdowns", format(purchase?.[2], 2), bankMonth ? monthLabel(bankMonth) + " · matched to estimate" : "Unavailable")
-    + card("Non-bank residual estimate", format(residual?.[1], 2), residual ? monthLabel(residual[0]) + " · registration month" : "Unavailable", "estimate")
+    + card("Completed and off-plan registrations", registered ? format(registered[1] + registered[2]) : "—", registered ? monthLabel(registered[0]) + " · Centaline" : "Unavailable", "", "Number of mortgage registrations")
+    + card("Bank drawdowns", drawn ? format(drawn[10]) : "—", drawn ? monthLabel(drawn[0]) + " · HKMA" : "Unavailable", "", "Number of mortgages")
+    + card("Estimated bank purchase drawdowns", format(purchase?.[2], 2), bankMonth ? monthLabel(bankMonth) + " · matched to estimate" : "Unavailable", "", "Estimated number of mortgages")
+    + card("Non-bank residual estimate", format(residual?.[1], 2), residual ? monthLabel(residual[0]) + " · registration month" : "Unavailable", "estimate", "Estimated number of mortgages")
     + '</div><div class="grid">'
-    + panel("residual", "Non-bank residual estimate", "Loans · " + span(estimated), true, "", "",
+    + panel("residual", "Non-bank residual estimate", "Estimated number of mortgages · " + span(estimated), true, "", "",
       '<p class="chart-note estimate-caption">Model estimate from Centaline registrations and prior-month HKMA drawdowns. The sources cover different lenders and loan events.</p>')
-    + panel("registrations", "Centaline mortgage registrations", "Registrations · " + span(regs), false, registrationSelect)
-    + panel("approvals", "Bank approvals by purpose", (amount ? "HK$ billion" : "Loans") + " · " + span(bank), false, metricSelect)
-    + panel("drawdowns", "Bank applications and drawdowns", "Loans · " + span(bank))
-    + panel("registry", "Land Registry mortgage documents", "Documents · " + span(registry))
-    + panel("balances", "Outstanding bank mortgages", "HK$ billion · " + span(bank))
+    + panel("registrations", "Centaline mortgage registrations", "Number of mortgage registrations · " + span(regs), false, registrationSelect)
+    + panel("approvals", "Bank approvals by purpose", (amount ? "Loan amount (HK$ billion)" : "Number of mortgages") + " · " + span(bank), false, metricSelect)
+    + panel("drawdowns", "Bank applications and drawdowns", "Number of applications / mortgages · " + span(bank))
+    + panel("registry", "Land Registry mortgage documents", "Number of registered documents · " + span(registry))
+    + panel("balances", "Outstanding bank mortgages", "Outstanding balance (HK$ billion) · " + span(bank))
     + panel("drawn-value", average ? "Average approved bank loan" : "New bank drawdown value",
-      (average ? "HK$ million" : "HK$ billion") + " · " + span(bank), false, valueSelect)
+      (average ? "Average amount per mortgage (HK$ million)" : "Loan amount (HK$ billion)") + " · " + span(bank), false, valueSelect)
     + '</div><article class="panel"><details><summary>Estimate detail and calculation</summary>'
     + '<p class="method">The workbook subtracts the preceding month’s estimated bank purchase drawdowns from current-month completed and off-plan registrations. The bank estimate uses the purchase share of approvals multiplied by actual drawdowns. Lender coverage differs between sources.</p>'
-    + summaryTable(["Registration month", "Centaline registrations", "HKMA month", "Est. bank purchase drawdowns", "Residual estimate"], detail)
+    + summaryTable(["Registration month", "Number of registrations", "HKMA month", "Estimated bank mortgages (number)", "Non-bank residual (estimated number)"], detail)
     + '</details></article>';
   chart("residual", estimated, [series("Non-bank residual estimate", 1, colors[0], 1, {signed: true})],
-    {type: "bar", lag: true, precision: 2});
+    {type: "bar", lag: true, unit: " mortgages (estimate)", axisUnit: "Estimated number of mortgages", precision: 2});
   chart("registrations", regs, housing
     ? [series("Private residential", 3, colors[1]), series("Subsidised housing", 4, colors[0])]
     : [series("Completed", 1, colors[1]), series("Off-plan", 2, colors[0])],
-    {type: "bar", stacked: !housing});
+    {type: "bar", stacked: !housing, unit: " registrations", axisUnit: "Number of mortgage registrations"});
   chart("approvals", bank, ["Primary market", "Secondary market", "Refinancing"].map((name, i) =>
     series(name, columns[i], colors[i], amount ? 0.001 : 1)),
-    {type: "bar", stacked: true, unit: amount ? " HK$bn" : "", precision: amount ? 2 : 0});
-  chart("drawdowns", bank, [series("Applications", 1, colors[1]), series("Drawdowns", 10, colors[0])], {zero: true});
-  chart("registry", registry, [series("Other mortgages and charges", 2, colors[1]), series("Releases", 3, colors[0])], {zero: true});
-  chart("balances", bank, [series("Outstanding mortgages", 13, colors[1], 0.001)], {unit: " HK$bn", precision: 2});
+    {type: "bar", stacked: true, unit: amount ? " HK$ billion" : " mortgages", axisUnit: amount ? "Loan amount (HK$ billion)" : "Number of mortgages", precision: amount ? 2 : 0});
+  chart("drawdowns", bank, [series("Mortgage applications (number)", 1, colors[1]), series("Mortgages drawn down (number)", 10, colors[0])], {zero: true, axisUnit: "Number of applications / mortgages"});
+  chart("registry", registry, [series("Other mortgages and charges", 2, colors[1]), series("Releases", 3, colors[0])], {zero: true, unit: " documents", axisUnit: "Number of registered documents"});
+  chart("balances", bank, [series("Outstanding mortgages", 13, colors[1], 0.001)], {unit: " HK$ billion", axisUnit: "Outstanding balance (HK$ billion)", precision: 2});
   chart("drawn-value", bank, [average
     ? series("Average approved loan", 12, colors[0])
     : series("Drawdown value", 11, colors[0], 0.001)],
-    {type: average ? "line" : "bar", unit: average ? " HK$mn" : " HK$bn", precision: 2});
+    {type: average ? "line" : "bar", unit: average ? " HK$ million per mortgage" : " HK$ billion", axisUnit: average ? "HK$ million per mortgage" : "Loan amount (HK$ billion)", precision: 2});
 }
 
 function render() {
