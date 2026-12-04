@@ -31,7 +31,7 @@ This is the workbook's existing **count estimate**, not an independently observe
 | Workbook data | Source |
 | --- | --- |
 | Completed/off-plan and housing-type mortgage registrations | Centaline Mortgage API and dated reports/attachments |
-| Bank mortgage applications, approvals, drawdowns and balances | HKMA Monthly Statistical Bulletin T0307 |
+| Bank mortgage applications, approvals, drawdowns and balances | HKMA Monthly Statistical Bulletin T0307 and the [latest survey release and annex](https://www.hkma.gov.hk/eng/news-and-media/press-releases/monthly-residential-mortgage-survey-results/). The annex supplies months awaiting inclusion in the bulletin. |
 | Mortgage and release document registrations | Land Registry monthly statistics |
 | M3 | HKMA T020201 |
 | HSBC prime | HKMA historical table and HSBC current effective rate |

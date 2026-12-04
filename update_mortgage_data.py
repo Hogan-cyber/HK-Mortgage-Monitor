@@ -9,7 +9,7 @@
       (数据口径: 基于土地注册处登记记录, 由中原按揭研究部拆分出「现楼按揭」与「楼花按揭」)
 
   [2] HKMA 住宅按揭统计调查 — 新申请/新批出(一手/二手/转按)/新取用 宗数 + 金额
-      来源: HKMA Monthly Statistical Bulletin 表 T0307 (官方 Excel)
+      来源: HKMA Monthly Statistical Bulletin 表 T0307 及每月住宅按揭调查新闻稿附件
       URL : https://www.hkma.gov.hk/media/eng/doc/market-data-and-statistics/monthly-statistical-bulletin/T0307.xlsx
       (只覆盖认可机构=银行, 财务公司/放债人不在统计范围)
 
@@ -691,28 +691,194 @@ def discover_reports():
 # ----------------------------------------------------------------------------
 # [2] HKMA — 住宅按揭统计调查 (表 T0307)
 # ----------------------------------------------------------------------------
+HKMA_SURVEY_CATALOG = ('https://www.hkma.gov.hk/eng/news-and-media/press-releases/'
+                       'monthly-residential-mortgage-survey-results/')
+
+
+def discover_hkma_release(as_of=None):
+    """Find the newest published survey in HKMA's dedicated index and follow its annex."""
+    as_of = date.fromisoformat(str(as_of or hk_now().date())[:10])
+    catalog = bs4.BeautifulSoup(http_get(HKMA_SURVEY_CATALOG), 'html.parser')
+    candidates = set()
+    for link in catalog.find_all('a', href=True):
+        title = ' '.join(link.stripped_strings)
+        match = re.fullmatch(r'Residential Mortgage Survey Results for ([A-Za-z]+) (\d{4})', title, re.I)
+        if not match or match[1].title() not in MONTH_EN:
+            continue
+        url = urllib.parse.urljoin(HKMA_SURVEY_CATALOG, link['href'])
+        dated = re.fullmatch(r'https://www\.hkma\.gov\.hk/eng/news-and-media/press-releases/'
+                             r'(\d{4})/(\d{2})/(\d{8})-\d+/?', url)
+        if not dated or dated[1] + dated[2] != dated[3][:6]:
+            raise ValueError('HKMA survey catalog contains an unexpected release URL: ' + url)
+        published = datetime.strptime(dated[3], '%Y%m%d').date()
+        period = month_key(match[2], MONTH_EN.index(match[1].title()) + 1)
+        if published > as_of:
+            continue
+        year, month = map(int, period.split('-'))
+        if date(year, month, calendar.monthrange(year, month)[1]) > published:
+            raise ValueError('HKMA survey publication date precedes its reference month-end')
+        candidates.add((period, published.isoformat(), url, title))
+    if not candidates:
+        raise ValueError('No dated residential mortgage survey found in the HKMA catalog')
+    period, published, url, title = max(candidates)
+    if sum(item[:2] == (period, published) for item in candidates) != 1:
+        raise ValueError('Ambiguous latest HKMA mortgage release')
+
+    landing = bs4.BeautifulSoup(http_get(url), 'html.parser')
+    heading = landing.select_one('.press-release-title')
+    stamp = landing.select_one('meta[name="date"]')
+    if (heading is None or ' '.join(heading.stripped_strings).casefold() != title.casefold()
+            or stamp is None or stamp.get('content', '')[:10] != published):
+        raise ValueError('HKMA mortgage release heading or publication date disagrees with the catalog')
+    annexes = {urllib.parse.urljoin(url, link['href']) for link in landing.find_all('a', href=True)
+               if link.get_text(strip=True).casefold() == 'annex'}
+    if len(annexes) != 1:
+        raise ValueError('HKMA mortgage release annex missing or ambiguous')
+    annex_url = annexes.pop()
+    if not re.fullmatch(r'https://www\.hkma\.gov\.hk/media/eng/doc/[^?#]+\.pdf', annex_url, re.I):
+        raise ValueError('Unexpected official mortgage annex URL: ' + annex_url)
+    return dict(period=period, published=published, release_url=url, annex_url=annex_url)
+
+
+def parse_hkma_annex(pages, period):
+    """Parse the two labeled data pages, with a separate month and unit check on each."""
+    if len(pages) != 2:
+        raise ValueError('HKMA mortgage annex requires two data pages')
+    current = date.fromisoformat(period + '-01')
+    prior = current - timedelta(days=1)
+    periods = (period, prior.strftime('%Y-%m'))
+    period_title = f'Results of Survey for {MONTH_EN[current.month - 1]} {current.year}'
+    header = ' '.join(f'{MONTH_EN[d.month - 1][:3]} {d.year}' for d in (current, prior))
+    first, second = ([' '.join(line.split()) for line in page.splitlines() if line.strip()]
+                     for page in pages)
+    if first.count('Residential Mortgage Survey') != 1 or first.count(period_title) != 1:
+        raise ValueError('HKMA mortgage annex title or survey period changed')
+    for page in (first, second):
+        headers = [line for line in page if re.fullmatch(r'[A-Za-z]+ \d{4} [A-Za-z]+ \d{4}', line)]
+        if headers != [header] or page.count('(Value in HK$ million)') != 1:
+            raise ValueError('HKMA mortgage annex month columns or monetary units changed')
+
+    def section(lines, heading, next_heading=None):
+        if lines.count(heading) != 1 or (next_heading and lines.count(next_heading) != 1):
+            raise ValueError('HKMA mortgage annex missing or ambiguous section: ' + heading)
+        start = lines.index(heading) + 1
+        stop = lines.index(next_heading) if next_heading else len(lines)
+        if stop <= start:
+            raise ValueError('HKMA mortgage annex section order changed: ' + heading)
+        return lines[start:stop]
+
+    rows = {p: {} for p in periods}
+    def read_field(lines, label, field, decimal=False):
+        integer = r'(?:\d{1,3}(?:,\d{3})+|\d+)'
+        number = integer + (r'(?:\.\d+)?' if decimal else '')
+        matches = [line for line in lines if line == label or line.startswith(label + ' ')]
+        pair = (re.fullmatch(re.escape(label) + f' ({number}) ({number})', matches[0])
+                if len(matches) == 1 else None)
+        if not pair:
+            raise ValueError('HKMA mortgage annex missing or invalid row: ' + field)
+        for p, raw in zip(periods, pair.groups()):
+            rows[p][field] = (float if decimal else int)(raw.replace(',', ''))
+
+    application = '1. New applications received during the month'
+    approval = '2. New loans approved during the month'
+    drawdown = '3. New loans drawn down during the month'
+    applications = section(first, application, approval)
+    approved = section(first, approval, drawdown)
+    drawn = section(first, drawdown)
+    outstanding = section(second, '4. Outstanding loans', '5. Loans written off')
+    read_field(applications, 'a. Number', '新申请宗数')
+    read_field(approved, 'a. Value', '新批出金额_HK$Mn')
+    read_field(approved, 'b. Number', '新批出宗数')
+    read_field(approved, 'c. Average size', '平均贷款额_HK$Mn', decimal=True)
+    breakdown = section(approved, 'g. Type of property transaction',
+                        'h. New loans approved during the month but not yet drawn')
+    amounts = section(breakdown, 'Value', 'Number')
+    counts = section(breakdown, 'Number')
+    for label, prefix in [('- Primary market', '一手'), ('- Secondary market', '二手'), ('- Refinancing', '转按')]:
+        read_field(amounts, label, prefix + '金额_HK$Mn')
+        read_field(counts, label, prefix + '宗数')
+    read_field(drawn, 'a. Value', '新取用金额_HK$Mn')
+    read_field(drawn, 'b. Number', '新取用宗数')
+    read_field(outstanding, 'a. Value', '未偿还总额_HK$Mn')
+    validate_hkma(rows)
+    return rows
+
+
+def fetch_hkma_release(as_of=None):
+    report = discover_hkma_release(as_of)
+    raw = http_get(report['annex_url'], binary=True)
+    if not raw.startswith(b'%PDF'):
+        raise ValueError('HKMA mortgage annex is not a PDF')
+    pdf = pypdf.PdfReader(io.BytesIO(raw))
+    pages = [page.extract_text(extraction_mode='layout') for page in pdf.pages[:2]]
+    rows = parse_hkma_annex(pages, report['period'])
+    report['annex_sha256'] = hashlib.sha256(raw).hexdigest()
+    return rows, report
+
+
 def fetch_hkma():
     """
-    下载 T0307.xlsx 并解析。
+    读取 T0307 历史统计，并以最新官方调查附件补齐月报尚未收录的月份。
     返回 {month_key: {新申请宗数, 新批出宗数, 新批出金额_HK$Mn, 一手宗数, 二手宗数, 转按宗数,
                     一手金额, 二手金额, 转按金额, 新取用宗数, 新取用金额, 平均贷款额, 未偿还总额}}
     """
-    global HKMA_REMOTE_OK
-    HKMA_REMOTE_OK=False
-    xlsx_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "T0307.xlsx")
+    HKMA_CHECK.clear()
+    HKMA_FRESH_ROWS.clear()
+    cache = BASE / "T0307.xlsx"
     try:
         data = http_get(HKMA_XLSX_URL, binary=True)
-        with open(xlsx_path, "wb") as f:
-            f.write(data)
-        print(f"  [HKMA] 已下载 T0307.xlsx ({len(data)} bytes)")
-        HKMA_REMOTE_OK=True
-    except Exception as e:
-        ISSUES.append({'source':'HKMA', 'error':str(e), 'action':'Use last available local source if present'})
-        print(f"  [HKMA] 下载失败: {e}, 尝试使用本地缓存 {xlsx_path}")
+        bulletin = read_hkma_bulletin(io.BytesIO(data))
+    except Exception as exc:
+        ISSUES.append({'source': 'HKMA T0307', 'error': str(exc), 'action': 'Read validated local bulletin'})
+        bulletin = read_hkma_bulletin(cache)
+    else:
+        HKMA_FRESH_ROWS.update(bulletin)
+        if not cache.exists() or cache.read_bytes() != data:
+            with tempfile.NamedTemporaryFile(dir=cache.parent, delete=False) as tmp:
+                tmp.write(data)
+            staged = Path(tmp.name)
+            try:
+                os.replace(staged, cache)
+            finally:
+                staged.unlink(missing_ok=True)
+    live_bulletin = bool(HKMA_FRESH_ROWS)
+    HKMA_CHECK.update(checked_at=hk_now().isoformat(timespec='seconds'), bulletin_live=live_bulletin,
+                      bulletin_url=HKMA_XLSX_URL, bulletin_period=max(bulletin))
+    # Official press releases can lead the statistical bulletin. Require a verified
+    # release, so a broken annex cannot silently publish a successful stale run.
+    latest_rows, release = fetch_hkma_release()
+    validate_hkma(latest_rows)
+    latest = release['period']
+    if latest != max(latest_rows):
+        raise ValueError(f"HKMA release month {latest} differs from its data")
+    HKMA_CHECK.update(release)
+    combined = dict(bulletin)
+    supplements = []
+    differences = {}
+    for month, row in sorted(latest_rows.items()):
+        if month in bulletin:
+            changed = [field for field, value in row.items() if bulletin[month][field] != value]
+            if changed:
+                differences[month] = changed
+            if not live_bulletin:
+                combined[month] = row
+                HKMA_FRESH_ROWS[month] = row
+        elif month > max(bulletin):
+            if previous_month(month) != max(combined):
+                raise ValueError(f"HKMA missing intervening months between {max(combined)} and {month}")
+            combined[month] = row
+            HKMA_FRESH_ROWS[month] = row
+            supplements.append(month)
+    HKMA_CHECK.update(supplemented_periods=supplements, overlapping_field_differences=differences)
+    return combined
 
-    wb = openpyxl.load_workbook(xlsx_path, read_only=True, data_only=True)
-    ws = wb["T3.7"]
-    rows = list(ws.iter_rows(values_only=True))
+
+def read_hkma_bulletin(source):
+    wb = openpyxl.load_workbook(source, read_only=True, data_only=True)
+    try:
+        rows = list(wb["T3.7"].iter_rows(values_only=True))
+    finally:
+        wb.close()
     validate_hkma_layout(rows)
 
     # 列映射 (0-indexed), 来自 T3.7 表头
@@ -761,7 +927,6 @@ def fetch_hkma():
             "平均贷款额_HK$Mn": parse_float(cell(r, C["avg_size"])),
             "未偿还总额_HK$Mn": parse_int(cell(r, C["outstanding"])),
         }
-    wb.close()
     validate_hkma(out)
     return out
 
@@ -848,6 +1013,8 @@ MACRO_LAYOUT={
     'M3':['月份','港元M3(HK$Mn)','所有货币M3(HK$Mn)'],
     'HSBC Prime':['生效日期','HSBC Prime Rate(%)'],
     'HIBOR Daily':['日期','Overnight(%)','1 Week(%)','1 Month(%)','3 Months(%)','6 Months(%)','12 Months(%)']}
+HKMA_CHECK = {}
+HKMA_FRESH_ROWS = {}
 MACRO_ROWS={}; MACRO_FRESH={}; MACRO_CHECKS={}
 
 
@@ -1537,9 +1704,10 @@ def main():
     report['coverage']={name:{'start':min(rows),'end':max(rows),'months':len(rows)} for name,rows in [('Centaline',centaline),('HKMA',hkma),('Land Registry',landreg)]}
     report['missing_by_field']={field:[k for k,v in centaline.items() if v.get(field) is None] for field in FIELDS}
     report['macro_checks']=MACRO_CHECKS
+    report['hkma_release_check']=HKMA_CHECK
     fresh_centaline=merge_rows(api,fallback)
     current={'中原按揭':centaline,'HKMA':hkma,'土地注册处':landreg,**MACRO_ROWS}
-    fresh={'中原按揭':fresh_centaline,'HKMA':hkma_fresh if HKMA_REMOTE_OK else {},'土地注册处':landreg_fresh,**MACRO_FRESH}
+    fresh={'中原按揭':fresh_centaline,'HKMA':HKMA_FRESH_ROWS,'土地注册处':landreg_fresh,**MACRO_FRESH}
     report['update_feedback']=update_feedback(previous,current,fresh)
     report['status']='partial' if ISSUES or any(report['missing_by_field'].values()) or any(v['target_missing'] for v in report['update_feedback'].values()) else 'complete'
     (BASE / 'collection_report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
@@ -1584,6 +1752,8 @@ def update_feedback(previous,current,fresh,now=None):
     for name,rows in current.items():
         prior=previous.get(name,{}); latest=max(rows) if rows else None
         target=month_end.strftime('%Y-%m') if name in ['中原按揭','HKMA','土地注册处','M3'] else None
+        if name == 'HKMA' and HKMA_CHECK.get('period'):
+            target = max(HKMA_CHECK['period'], HKMA_CHECK['bulletin_period'])
         if name=='HIBOR Daily':target=MACRO_CHECKS.get(name,{}).get('expected_date')
         required=FIELDS if name=='中原按揭' else ['新取用宗数','新取用金额_HK$Mn'] if name=='HKMA' else ['楼宇按揭宗数','其他按揭法定押记宗数','撤销按揭宗数'] if name=='土地注册处' else MACRO_LAYOUT.get(name,[])[1:]
         missing=[field for field in required if target and rows.get(target,{}).get(field) is None]
