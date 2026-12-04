@@ -21,7 +21,7 @@
   [5] HSBC Prime — HKMA T060401.xls 历史及 HSBC 官网最新生效利率
   [6] HIBOR — HKMA T060303.xls 历史及 HKAB 每日 11:15 定盘，跳过休市日
 
-  [7] 非银行 — 延续 Excel 原有公式，按登记月与上月银行买卖放款估算配对。
+  [7] 非银行 — 按 HKMA 放款月列示，以次月中原登记减去当月银行购房放款估算。
 
 输出: hk_mortgage_data.xlsx (多 sheet)
 
@@ -1180,7 +1180,8 @@ SOURCE_HEADERS = {
     "土地注册处": ("月份", "楼宇按揭宗数", "其他按揭/法定押记宗数", "撤销按揭宗数"),
 }
 NONBANK_SHEET = "非银行"
-NONBANK_HEADERS = ("Date", "非银行贷款宗数", "真实买卖总数")
+LEGACY_NONBANK_HEADERS = ("Date", "非银行贷款宗数", "真实买卖总数")
+NONBANK_HEADERS = ("估算放款月（HKMA）", "非银行按揭估算差额（宗）", "银行购房放款估算（宗）", "中原登记月")
 
 
 def period_key(value, daily=False):
@@ -1269,8 +1270,13 @@ def count_value(value):
     return type(value) in (int, float) and math.isfinite(value) and value >= 0
 
 
+def next_month(key):
+    first = date.fromisoformat(key + "-01")
+    return (first + timedelta(days=calendar.monthrange(first.year, first.month)[1])).strftime("%Y-%m")
+
+
 def update_nonbank_sheet(workbook):
-    """Extend the attached workbook's formulas and calculate their saved values."""
+    """Use the HKMA drawdown month as the period; read registrations one month ahead."""
     centaline = workbook["中原按揭"]
     bank = workbook["HKMA"]
     check_headers(centaline, SOURCE_HEADERS["中原按揭"])
@@ -1282,52 +1288,86 @@ def update_nonbank_sheet(workbook):
 
     if NONBANK_SHEET in workbook:
         output = workbook[NONBANK_SHEET]
+        legacy = tuple(cell.value for cell in output[1][:3]) == LEGACY_NONBANK_HEADERS
+        if legacy:
+            if any(cell.value is not None for (cell,) in output.iter_rows(min_col=4, max_col=4)):
+                raise ValueError("旧版非银行工作表 D 列含有其他数据。请将其移至空白列后再更新。")
+        else:
+            check_headers(output, NONBANK_HEADERS)
     else:
         output = workbook.create_sheet(NONBANK_SHEET, 1)
-        output.append(NONBANK_HEADERS)
+        legacy = True
         for column in range(1, 4):
             output.cell(1, column)._style = copy(centaline.cell(1, column)._style)
-        output.column_dimensions["A"].width = 14
-        output.column_dimensions["B"].width = 22
-        output.column_dimensions["C"].width = 22
         output.freeze_panes = "A2"
-    check_headers(output, NONBANK_HEADERS)
-    output_rows = period_rows(output)
-    template = max(output_rows.values(), default=None)
-    first_bank_month = min(bank_rows)
-    eligible_months = set(bank_rows) | {key for key in centaline_rows if key >= first_bank_month}
-    for key in sorted(eligible_months - output_rows.keys()):
-        output_rows[key] = append_period(output, key, template, 3)
 
-    purchase_drawdowns = {}
+    if legacy:
+        output["D1"]._style = copy(output["A1"]._style)
+        for column, (header, width) in enumerate(zip(NONBANK_HEADERS, (24, 29, 27, 18)), 1):
+            output.cell(1, column, header)
+            dim = output.column_dimensions[openpyxl.utils.get_column_letter(column)]
+            dim.width = max(dim.width, width)
+
+    output_rows = period_rows(output)
+    # Remove registration-only periods from the old layout. Other columns can
+    # contain a user's notes and must stay at their original addresses.
+    for key in sorted(output_rows.keys() - bank_rows.keys(), key=output_rows.get, reverse=True):
+        row = output_rows.pop(key)
+        for column in range(1, 5):
+            output.cell(row, column).value = None
+        if row == output.max_row and all(c.value is None and c.comment is None and c.hyperlink is None
+                                         and not c.has_style for c in output[row][4:]):
+            output.delete_rows(row)
+
+    template = max(output_rows.values(), default=None)
+    for key in sorted(bank_rows.keys() - output_rows.keys()):
+        output_rows[key] = append_period(output, key, template, len(NONBANK_HEADERS))
+
     cached_values = {}
     for key, row in output_rows.items():
-        bank_row = bank_rows.get(key)
-        formula = None
-        if bank_row is not None:
-            approved, primary, secondary, drawn = (
-                bank.cell(bank_row, column).value for column in (3, 5, 6, 11)
-            )
-            if all(count_value(value) for value in (approved, primary, secondary, drawn)):
-                if approved > 0 and primary + secondary <= approved:
-                    purchase_drawdowns[key] = (primary + secondary) / approved * drawn
-                    formula = f"=(HKMA!E{bank_row}+HKMA!F{bank_row})/HKMA!C{bank_row}*HKMA!K{bank_row}"
-                    cached_values[f"C{row}"] = purchase_drawdowns[key]
-        output.cell(row, 3).value = formula
+        bank_row = bank_rows[key]
+        registration_month = next_month(key)
+        registration_row = centaline_rows.get(registration_month)
+        output.cell(row, 4).value = registration_month if registration_row is not None else None
+        for col in (2, 3):
+            cell = output.cell(row, col)
+            cell.value = None
+            if cell.number_format == "General":
+                cell.number_format = "#,##0.00"
+        approved, primary, secondary, drawn = (
+            bank.cell(bank_row, column).value for column in (3, 5, 6, 11)
+        )
+        if not all(count_value(value) for value in (approved, primary, secondary, drawn)):
+            continue
+        if approved == 0 or primary + secondary > approved:
+            continue
+        purchase_drawdowns = (primary + secondary) / approved * drawn
+        output.cell(row, 3).value = f"=(HKMA!E{bank_row}+HKMA!F{bank_row})/HKMA!C{bank_row}*HKMA!K{bank_row}"
+        cached_values[f"C{row}"] = purchase_drawdowns
+        if registration_row is None:
+            continue
+        completed = centaline.cell(registration_row, 2).value
+        off_plan = centaline.cell(registration_row, 3).value
+        if count_value(completed) and count_value(off_plan):
+            output.cell(row, 2).value = f"=SUM(中原按揭!B{registration_row}:C{registration_row})-C{row}"
+            cached_values[f"B{row}"] = completed + off_plan - purchase_drawdowns
 
-    for key, row in output_rows.items():
-        prior = previous_month(key)
-        registration_row = centaline_rows.get(key)
-        formula = None
-        if registration_row is not None and prior in purchase_drawdowns:
-            completed = centaline.cell(registration_row, 2).value
-            off_plan = centaline.cell(registration_row, 3).value
-            if count_value(completed) and count_value(off_plan):
-                formula = (
-                    f"=SUM(中原按揭!B{registration_row}:C{registration_row})-C{output_rows[prior]}"
-                )
-                cached_values[f"B{row}"] = completed + off_plan - purchase_drawdowns[prior]
-        output.cell(row, 2).value = formula
+    if output.auto_filter.ref is None or output.auto_filter.ref.startswith("A1:"):
+        last_column = 4
+        if output.auto_filter.ref:
+            last_column = max(4, openpyxl.utils.range_boundaries(output.auto_filter.ref)[2])
+        output.auto_filter.ref = f"A1:{openpyxl.utils.get_column_letter(last_column)}{max(output_rows.values())}"
+    if "说明" in workbook:
+        notes = workbook["说明"]
+        for label, description in notes.iter_rows(max_col=2):
+            if label.value == "口径提示" and description.value == "土地注册处「登记」比实际放款(取用)滞后约4周; HKMA「取用」为当月银行实际放款。":
+                description.value = "非银行工作表按估算放款月归类，假设中原登记较放款滞后一个月。"
+            elif label.value == "真实买卖放款" and description.value == "HKMA 新取用宗数（总放款） × 真实买卖占比":
+                label.value = NONBANK_HEADERS[2]
+                description.value = "当月 HKMA 新取用宗数 ×（一手新批宗数 + 二手新批宗数）÷ 新批总宗数。"
+            elif label.value == "非银行住宅按揭宗数(残差法) ≈ 私人住宅按揭登记宗数 − HKMA新取用宗数(滞后对齐)":
+                label.value = NONBANK_HEADERS[1]
+                description.value = "次月中原现楼及楼花按揭登记宗数合计，减去当月银行购房放款估算。结果按当月 HKMA 放款月列示。"
     return cached_values
 
 
@@ -1518,6 +1558,8 @@ def dashboard_snapshot(path):
     try:
         for key, (name, headers) in layouts.items():
             sheet = book[name]
+            if key == 'nonbank' and tuple(c.value for c in sheet[1][:3]) == LEGACY_NONBANK_HEADERS:
+                raise ValueError("非银行工作表仍按登记月列示。请先运行 --recalculate-only 以更新放款月份。")
             check_headers(sheet, headers)
             records = {}
             for row in sheet.iter_rows(min_row=2, max_col=len(headers), values_only=True):
@@ -1526,9 +1568,17 @@ def dashboard_snapshot(path):
                     continue
                 if period in records:
                     raise ValueError(f'{name}: duplicate observation {period}')
-                values = [None if value in (None, '') else value for value in row[1:]]
+                numeric = row[1:3] if key == 'nonbank' else row[1:]
+                values = [None if value in (None, '') else value for value in numeric]
                 if any(value is not None and (type(value) not in (int, float) or not math.isfinite(value)) for value in values):
                     raise ValueError(f'{name} {period}: invalid saved value')
+                if key == 'nonbank':
+                    registration_month = period_key(row[3])
+                    if row[3] is not None and registration_month != next_month(period):
+                        raise ValueError(f'{name} {period}: invalid paired registration month')
+                    if values[0] is not None and (values[1] is None or registration_month is None):
+                        raise ValueError(f'{name} {period}: estimate lacks paired inputs')
+                    values.append(registration_month)
                 records[period] = [period, *values]
             series[key] = [records[period] for period in sorted(records)]
         if not any(row[1] is not None for row in series['nonbank']):
@@ -1538,7 +1588,7 @@ def dashboard_snapshot(path):
     if path.read_bytes() != content:
         raise RuntimeError('Excel 在同步期间发生变动，请保存后重试。')
     return {
-        'schemaVersion': 1, 'revision': hashlib.sha256(content).hexdigest(),
+        'schemaVersion': 2, 'revision': hashlib.sha256(content).hexdigest(),
         'workbook': path.name,
         'savedAt': datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat(),
         'series': series, 'stale': False,
@@ -1555,6 +1605,8 @@ def update_dashboard(path):
     payload['generatedAt'] = hk_now().isoformat()
     pattern = r'(<script id="workbook-data" type="application/json">)(.*?)(</script>)'
     template = destination.read_text(encoding='utf-8')
+    if '<meta name="workbook-schema" content="2">' not in template:
+        raise ValueError('Dashboard 模板版本过旧，请与新版 Python 文件一并下载新版 HTML。')
     if len(re.findall(pattern, template, re.DOTALL)) != 1:
         raise ValueError('Dashboard 文件的数据区损坏，已保留原文件。')
     encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(',', ':'))

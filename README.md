@@ -24,9 +24,9 @@ An unsuccessful run retains the previously published website. Check `update_stat
 `hk_mortgage_data.xlsx` is the baseline. Updates merge source observations into that workbook and retain its sheets, formatting, and established calculation. The dashboard reads saved workbook values.
 
 - Estimated bank purchase drawdowns for month *t* = (primary + secondary approval count) / total approval count × total new drawdown count.
-- Non-bank residual for registration month *t* = Centaline completed + off-plan registrations in *t* − estimated bank purchase drawdowns in the preceding calendar month.
+- Estimated non-bank mortgage count for drawdown month *t* = Centaline completed and off-plan registrations in the following calendar month − estimated bank purchase drawdowns in *t*. The workbook displays both months. For example, the October 2026 estimate uses October bank drawdowns and November registrations.
 
-This is the workbook's existing **count estimate**, not an independently observed count of non-bank lenders. Source coverage and timing differ. It does not establish a non-bank lending amount.
+The one-month registration lag is an assumption. The resulting **difference in mortgage counts** includes differences in timing and market coverage. The value stays blank until both inputs are available. A historical estimate becomes available only after both sources have been published.
 
 | Workbook data | Source |
 | --- | --- |
