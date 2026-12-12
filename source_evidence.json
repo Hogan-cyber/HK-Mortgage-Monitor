@@ -3317,7 +3317,7 @@
     "value": 4316,
     "url": "https://www.centamortgage.com/information/detail/2026年10月份樓按巿佔率分析_195087",
     "text": "影響10月份私人住宅現樓按揭登記量（4,316宗",
-    "retrieval": "article_html"
+    "retrieval": "official_article_api"
   },
   {
     "month": "2026-10",
@@ -3325,7 +3325,7 @@
     "value": 5268,
     "url": "https://www.centamortgage.com/information/detail/2026年10月份樓按巿佔率分析_195087",
     "text": "2026年10月份現樓按揭錄得5,268宗",
-    "retrieval": "article_html"
+    "retrieval": "official_article_api"
   },
   {
     "month": "2026-10",
@@ -3333,7 +3333,7 @@
     "value": 268,
     "url": "https://www.centamortgage.com/information/detail/2026年10月份樓按巿佔率分析_195087",
     "text": "10月份樓花按揭登記量共268宗",
-    "retrieval": "article_html"
+    "retrieval": "official_article_api"
   },
   {
     "month": "2026-10",
@@ -3341,7 +3341,7 @@
     "value": 659,
     "url": "https://www.centamortgage.com/information/detail/2026年10月份樓按巿佔率分析_195087",
     "text": "月內資助性房屋按揭登記亦因新居屋持續入伙上會減少，按月大幅跌41.3%至659宗",
-    "retrieval": "article_html"
+    "retrieval": "official_article_api"
   },
   {
     "month": "2026-01",
@@ -3397,7 +3397,7 @@
     "value": 8603,
     "url": "https://www.centamortgage.com/information/detail/2026年8月樓按巿佔率分析_193792",
     "text": "2026年8月份現樓按揭錄得8,603宗",
-    "retrieval": "article_html"
+    "retrieval": "official_article_api"
   },
   {
     "month": "2026-09",
@@ -3405,7 +3405,7 @@
     "value": 7353,
     "url": "https://www.centamortgage.com/information/detail/2026年9月樓按巿佔率分析_194486",
     "text": "2026年9月份現樓按揭錄得7,353宗",
-    "retrieval": "article_html"
+    "retrieval": "official_article_api"
   },
   {
     "month": "2012-12",
@@ -15637,7 +15637,7 @@
     "value": 5277,
     "url": "https://www.centamortgage.com/information/detail/2026年8月樓按巿佔率分析_193792",
     "text": "而8月份私人住宅現樓按揭登記量（5,277宗",
-    "retrieval": "article_html"
+    "retrieval": "official_article_api"
   },
   {
     "month": "2026-08",
@@ -15645,7 +15645,7 @@
     "value": 753,
     "url": "https://www.centamortgage.com/information/detail/2026年8月樓按巿佔率分析_193792",
     "text": "8月份樓花按揭登記量共753宗",
-    "retrieval": "article_html"
+    "retrieval": "official_article_api"
   },
   {
     "month": "2026-08",
@@ -15653,7 +15653,7 @@
     "value": 3093,
     "url": "https://www.centamortgage.com/information/detail/2026年8月樓按巿佔率分析_193792",
     "text": "8月份資助性房屋按揭登記按月大幅增加54.3%至3,093宗",
-    "retrieval": "article_html"
+    "retrieval": "official_article_api"
   },
   {
     "month": "2026-09",
@@ -15661,7 +15661,7 @@
     "value": 5944,
     "url": "https://www.centamortgage.com/information/detail/2026年9月樓按巿佔率分析_194486",
     "text": "反之9月份私人住宅現樓按揭登記量（5,944宗",
-    "retrieval": "article_html"
+    "retrieval": "official_article_api"
   },
   {
     "month": "2026-09",
@@ -15669,7 +15669,7 @@
     "value": 600,
     "url": "https://www.centamortgage.com/information/detail/2026年9月樓按巿佔率分析_194486",
     "text": "9月份樓花按揭登記量共600宗",
-    "retrieval": "article_html"
+    "retrieval": "official_article_api"
   },
   {
     "month": "2026-09",
@@ -15677,7 +15677,7 @@
     "value": 1123,
     "url": "https://www.centamortgage.com/information/detail/2026年9月樓按巿佔率分析_194486",
     "text": "月內資助性房屋按揭登記按月大幅減少63.6%至1,123宗",
-    "retrieval": "article_html"
+    "retrieval": "official_article_api"
   },
   {
     "month": "2026-10",
@@ -15781,7 +15781,7 @@
     "value": 5857,
     "url": "https://www.centamortgage.com/information/detail/2026年11月樓按巿佔率分析_195580",
     "text": "2026年11月份現樓按揭錄得5,857宗",
-    "retrieval": "article_html"
+    "retrieval": "official_article_api"
   },
   {
     "month": "2026-11",
@@ -15789,7 +15789,7 @@
     "value": 308,
     "url": "https://www.centamortgage.com/information/detail/2026年11月樓按巿佔率分析_195580",
     "text": "11月份樓花按揭登記量共308宗",
-    "retrieval": "article_html"
+    "retrieval": "official_article_api"
   },
   {
     "month": "2026-11",
@@ -15797,6 +15797,6 @@
     "value": 1509,
     "url": "https://www.centamortgage.com/information/detail/2026年11月樓按巿佔率分析_195580",
     "text": "資助性房屋按揭登記按月大升129%至1,509宗",
-    "retrieval": "article_html"
+    "retrieval": "official_article_api"
   }
 ]
