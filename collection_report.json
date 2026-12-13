@@ -1,82 +1,6 @@
 {
-  "checked_at": "2026-12-12T11:02:32+08:00",
-  "issues": [
-    {
-      "source": "Centaline API",
-      "period": "2012",
-      "error": "https://api.centamortgage.com/api/Infomation/GetStatistics?languageType=sc&year=2012: curl: (22) The requested URL returned error: 503"
-    },
-    {
-      "source": "Centaline API",
-      "period": "2013",
-      "error": "https://api.centamortgage.com/api/Infomation/GetStatistics?languageType=sc&year=2013: curl: (22) The requested URL returned error: 503"
-    },
-    {
-      "source": "Centaline API",
-      "period": "2014",
-      "error": "https://api.centamortgage.com/api/Infomation/GetStatistics?languageType=sc&year=2014: curl: (22) The requested URL returned error: 503"
-    },
-    {
-      "source": "Centaline API",
-      "period": "2015",
-      "error": "https://api.centamortgage.com/api/Infomation/GetStatistics?languageType=sc&year=2015: curl: (22) The requested URL returned error: 503"
-    },
-    {
-      "source": "Centaline API",
-      "period": "2016",
-      "error": "https://api.centamortgage.com/api/Infomation/GetStatistics?languageType=sc&year=2016: curl: (22) The requested URL returned error: 503"
-    },
-    {
-      "source": "Centaline API",
-      "period": "2017",
-      "error": "https://api.centamortgage.com/api/Infomation/GetStatistics?languageType=sc&year=2017: curl: (22) The requested URL returned error: 503"
-    },
-    {
-      "source": "Centaline API",
-      "period": "2018",
-      "error": "https://api.centamortgage.com/api/Infomation/GetStatistics?languageType=sc&year=2018: curl: (22) The requested URL returned error: 503"
-    },
-    {
-      "source": "Centaline API",
-      "period": "2019",
-      "error": "https://api.centamortgage.com/api/Infomation/GetStatistics?languageType=sc&year=2019: curl: (22) The requested URL returned error: 503"
-    },
-    {
-      "source": "Centaline API",
-      "period": "2020",
-      "error": "https://api.centamortgage.com/api/Infomation/GetStatistics?languageType=sc&year=2020: curl: (22) The requested URL returned error: 503"
-    },
-    {
-      "source": "Centaline API",
-      "period": "2021",
-      "error": "https://api.centamortgage.com/api/Infomation/GetStatistics?languageType=sc&year=2021: curl: (22) The requested URL returned error: 503"
-    },
-    {
-      "source": "Centaline API",
-      "period": "2022",
-      "error": "https://api.centamortgage.com/api/Infomation/GetStatistics?languageType=sc&year=2022: curl: (22) The requested URL returned error: 503"
-    },
-    {
-      "source": "Centaline API",
-      "period": "2023",
-      "error": "https://api.centamortgage.com/api/Infomation/GetStatistics?languageType=sc&year=2023: curl: (22) The requested URL returned error: 503"
-    },
-    {
-      "source": "Centaline API",
-      "period": "2024",
-      "error": "https://api.centamortgage.com/api/Infomation/GetStatistics?languageType=sc&year=2024: curl: (22) The requested URL returned error: 503"
-    },
-    {
-      "source": "Centaline API",
-      "period": "2025",
-      "error": "https://api.centamortgage.com/api/Infomation/GetStatistics?languageType=sc&year=2025: curl: (22) The requested URL returned error: 503"
-    },
-    {
-      "source": "Centaline API",
-      "period": "2026",
-      "error": "https://api.centamortgage.com/api/Infomation/GetStatistics?languageType=sc&year=2026: curl: (22) The requested URL returned error: 503"
-    }
-  ],
+  "checked_at": "2026-12-13T09:49:23+08:00",
+  "issues": [],
   "centaline_months": 179,
   "private_months": 178,
   "private_missing": [
@@ -84,7 +8,7 @@
   ],
   "new_private_months": [],
   "status": "partial",
-  "duration_seconds": 112.9,
+  "duration_seconds": 132.4,
   "coverage": {
     "Centaline": {
       "start": "2012-01",
@@ -112,17 +36,17 @@
   },
   "macro_checks": {
     "M3": {
-      "checked_at": "2026-12-12T11:02:21.960609+08:00",
+      "checked_at": "2026-12-13T09:48:45.513906+08:00",
       "source": "https://www.hkma.gov.hk/media/eng/doc/market-data-and-statistics/monthly-statistical-bulletin/T020201.xls"
     },
     "HSBC Prime": {
-      "checked_at": "2026-12-12T11:02:24.093207+08:00",
+      "checked_at": "2026-12-13T09:48:48.058709+08:00",
       "source": "https://www.hsbc.com.hk/investments/market-information/hk/lending-rate/",
       "current_rate": 5.125,
       "history_fresh": true
     },
     "HIBOR Daily": {
-      "checked_at": "2026-12-12T11:02:24.093260+08:00",
+      "checked_at": "2026-12-13T09:48:48.058782+08:00",
       "source": "https://www.hkab.org.hk/",
       "expected_date": "2026-12-11",
       "holidays_skipped": [],
@@ -131,7 +55,7 @@
     }
   },
   "hkma_release_check": {
-    "checked_at": "2026-12-12T11:02:00+08:00",
+    "checked_at": "2026-12-13T09:48:09+08:00",
     "bulletin_live": true,
     "bulletin_url": "https://www.hkma.gov.hk/media/eng/doc/market-data-and-statistics/monthly-statistical-bulletin/T0307.xlsx",
     "bulletin_period": "2026-10",
@@ -155,7 +79,7 @@
       "new_periods": 0,
       "filled_values": 0,
       "revised_values": 0,
-      "fresh_records": 5
+      "fresh_records": 173
     },
     "HKMA": {
       "latest": "2026-10",
@@ -210,7 +134,7 @@
       "target_missing": false,
       "target_missing_fields": [],
       "fresh_target_missing": false,
-      "new_periods": 1,
+      "new_periods": 0,
       "filled_values": 0,
       "revised_values": 0,
       "fresh_records": 3675
