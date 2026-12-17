@@ -1,6 +1,85 @@
 {
-  "checked_at": "2026-12-17T03:48:05+08:00",
-  "issues": [],
+  "checked_at": "2026-12-18T00:17:23+08:00",
+  "issues": [
+    {
+      "source": "HKAB daily HIBOR",
+      "period": "2026-12-01",
+      "url": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=1",
+      "error": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=1: curl: (6) Could not resolve host: www.hkab.org.hk"
+    },
+    {
+      "source": "HKAB daily HIBOR",
+      "period": "2026-12-02",
+      "url": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=2",
+      "error": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=2: curl: (6) Could not resolve host: www.hkab.org.hk"
+    },
+    {
+      "source": "HKAB daily HIBOR",
+      "period": "2026-12-03",
+      "url": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=3",
+      "error": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=3: curl: (6) Could not resolve host: www.hkab.org.hk"
+    },
+    {
+      "source": "HKAB daily HIBOR",
+      "period": "2026-12-04",
+      "url": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=4",
+      "error": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=4: curl: (6) Could not resolve host: www.hkab.org.hk"
+    },
+    {
+      "source": "HKAB daily HIBOR",
+      "period": "2026-12-07",
+      "url": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=7",
+      "error": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=7: curl: (6) Could not resolve host: www.hkab.org.hk"
+    },
+    {
+      "source": "HKAB daily HIBOR",
+      "period": "2026-12-08",
+      "url": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=8",
+      "error": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=8: curl: (6) Could not resolve host: www.hkab.org.hk"
+    },
+    {
+      "source": "HKAB daily HIBOR",
+      "period": "2026-12-09",
+      "url": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=9",
+      "error": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=9: curl: (6) Could not resolve host: www.hkab.org.hk"
+    },
+    {
+      "source": "HKAB daily HIBOR",
+      "period": "2026-12-10",
+      "url": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=10",
+      "error": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=10: curl: (6) Could not resolve host: www.hkab.org.hk"
+    },
+    {
+      "source": "HKAB daily HIBOR",
+      "period": "2026-12-11",
+      "url": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=11",
+      "error": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=11: curl: (6) Could not resolve host: www.hkab.org.hk"
+    },
+    {
+      "source": "HKAB daily HIBOR",
+      "period": "2026-12-14",
+      "url": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=14",
+      "error": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=14: curl: (6) Could not resolve host: www.hkab.org.hk"
+    },
+    {
+      "source": "HKAB daily HIBOR",
+      "period": "2026-12-15",
+      "url": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=15",
+      "error": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=15: curl: (6) Could not resolve host: www.hkab.org.hk"
+    },
+    {
+      "source": "HKAB daily HIBOR",
+      "period": "2026-12-16",
+      "url": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=16",
+      "error": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=16: curl: (6) Could not resolve host: www.hkab.org.hk"
+    },
+    {
+      "source": "HKAB daily HIBOR",
+      "period": "2026-12-17",
+      "url": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=17",
+      "error": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=17: curl: (6) Could not resolve host: www.hkab.org.hk"
+    }
+  ],
   "centaline_months": 179,
   "private_months": 178,
   "private_missing": [
@@ -8,7 +87,7 @@
   ],
   "new_private_months": [],
   "status": "partial",
-  "duration_seconds": 125.0,
+  "duration_seconds": 129.6,
   "coverage": {
     "Centaline": {
       "start": "2012-01",
@@ -36,26 +115,40 @@
   },
   "macro_checks": {
     "M3": {
-      "checked_at": "2026-12-17T03:47:42.542219+08:00",
+      "checked_at": "2026-12-18T00:16:59.995743+08:00",
       "source": "https://www.hkma.gov.hk/media/eng/doc/market-data-and-statistics/monthly-statistical-bulletin/T020201.xls"
     },
     "HSBC Prime": {
-      "checked_at": "2026-12-17T03:47:44.336469+08:00",
+      "checked_at": "2026-12-18T00:17:02.922203+08:00",
       "source": "https://www.hsbc.com.hk/investments/market-information/hk/lending-rate/",
       "current_rate": 5.125,
       "history_fresh": true
     },
     "HIBOR Daily": {
-      "checked_at": "2026-12-17T03:47:44.336532+08:00",
+      "checked_at": "2026-12-18T00:17:02.922273+08:00",
       "source": "https://www.hkab.org.hk/",
-      "expected_date": "2026-12-16",
+      "expected_date": "2026-12-17",
       "holidays_skipped": [],
-      "failed_dates": [],
+      "failed_dates": [
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17"
+      ],
       "history_fresh": true
     }
   },
   "hkma_release_check": {
-    "checked_at": "2026-12-17T03:47:02+08:00",
+    "checked_at": "2026-12-18T00:16:21+08:00",
     "bulletin_live": true,
     "bulletin_url": "https://www.hkma.gov.hk/media/eng/doc/market-data-and-statistics/monthly-statistical-bulletin/T0307.xlsx",
     "bulletin_period": "2026-10",
@@ -130,14 +223,21 @@
     },
     "HIBOR Daily": {
       "latest": "2026-12-16",
-      "target": "2026-12-16",
-      "target_missing": false,
-      "target_missing_fields": [],
-      "fresh_target_missing": false,
+      "target": "2026-12-17",
+      "target_missing": true,
+      "target_missing_fields": [
+        "Overnight(%)",
+        "1 Week(%)",
+        "1 Month(%)",
+        "3 Months(%)",
+        "6 Months(%)",
+        "12 Months(%)"
+      ],
+      "fresh_target_missing": true,
       "new_periods": 0,
       "filled_values": 0,
       "revised_values": 0,
-      "fresh_records": 3678
+      "fresh_records": 3666
     }
   }
 }
