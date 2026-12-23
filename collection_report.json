@@ -1,16 +1,16 @@
 {
-  "checked_at": "2026-12-23T01:24:20+08:00",
+  "checked_at": "2026-12-24T01:01:36+08:00",
   "issues": [
-    {
-      "source": "Centaline article",
-      "period": "2026-10",
-      "url": "https://hk.centanet.com/info/property-news/研究報告/按揭合約登記統計分析-2026年10月-中銀整體市佔續低於三成創半年新低-上商首次進佔五大-估計全年二手私人住宅現樓按揭約2.7萬宗-創5年高位/195519",
-      "error": "Article returned no body text; observation remains unavailable"
-    },
     {
       "source": "Centaline article",
       "period": "2026-09",
       "url": "https://hk.centanet.com/info/property-news/研究報告/按揭合約登記統計分析-2026年9月-中銀整體市佔跌穿三成為5個月低位-匯豐則創近兩年高位-估計第四季二手私人住宅現樓按揭回落至約5,500宗/194950",
+      "error": "Article returned no body text; observation remains unavailable"
+    },
+    {
+      "source": "Centaline article",
+      "period": "2026-10",
+      "url": "https://hk.centanet.com/info/property-news/研究報告/按揭合約登記統計分析-2026年10月-中銀整體市佔續低於三成創半年新低-上商首次進佔五大-估計全年二手私人住宅現樓按揭約2.7萬宗-創5年高位/195519",
       "error": "Article returned no body text; observation remains unavailable"
     },
     {
@@ -24,6 +24,12 @@
       "period": "2026-12-18",
       "url": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=18",
       "error": "Wrong HKAB fixing time"
+    },
+    {
+      "source": "HKAB daily HIBOR",
+      "period": "2026-12-23",
+      "url": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=23",
+      "error": "Wrong HKAB fixing time"
     }
   ],
   "centaline_months": 179,
@@ -33,7 +39,7 @@
   ],
   "new_private_months": [],
   "status": "partial",
-  "duration_seconds": 113.6,
+  "duration_seconds": 109.4,
   "coverage": {
     "Centaline": {
       "start": "2012-01",
@@ -61,28 +67,29 @@
   },
   "macro_checks": {
     "M3": {
-      "checked_at": "2026-12-23T01:24:06.322942+08:00",
+      "checked_at": "2026-12-24T01:01:24.290296+08:00",
       "source": "https://www.hkma.gov.hk/media/eng/doc/market-data-and-statistics/monthly-statistical-bulletin/T020201.xls"
     },
     "HSBC Prime": {
-      "checked_at": "2026-12-23T01:24:09.368038+08:00",
+      "checked_at": "2026-12-24T01:01:26.980186+08:00",
       "source": "https://www.hsbc.com.hk/investments/market-information/hk/lending-rate/",
       "current_rate": 5.125,
       "history_fresh": true
     },
     "HIBOR Daily": {
-      "checked_at": "2026-12-23T01:24:09.368080+08:00",
+      "checked_at": "2026-12-24T01:01:26.980244+08:00",
       "source": "https://www.hkab.org.hk/",
-      "expected_date": "2026-12-22",
+      "expected_date": "2026-12-23",
       "holidays_skipped": [],
       "failed_dates": [
-        "2026-12-18"
+        "2026-12-18",
+        "2026-12-23"
       ],
       "history_fresh": true
     }
   },
   "hkma_release_check": {
-    "checked_at": "2026-12-23T01:23:26+08:00",
+    "checked_at": "2026-12-24T01:00:41+08:00",
     "bulletin_live": true,
     "bulletin_url": "https://www.hkma.gov.hk/media/eng/doc/market-data-and-statistics/monthly-statistical-bulletin/T0307.xlsx",
     "bulletin_period": "2026-10",
@@ -157,11 +164,18 @@
     },
     "HIBOR Daily": {
       "latest": "2026-12-22",
-      "target": "2026-12-22",
-      "target_missing": false,
-      "target_missing_fields": [],
-      "fresh_target_missing": false,
-      "new_periods": 1,
+      "target": "2026-12-23",
+      "target_missing": true,
+      "target_missing_fields": [
+        "Overnight(%)",
+        "1 Week(%)",
+        "1 Month(%)",
+        "3 Months(%)",
+        "6 Months(%)",
+        "12 Months(%)"
+      ],
+      "fresh_target_missing": true,
+      "new_periods": 0,
       "filled_values": 0,
       "revised_values": 0,
       "fresh_records": 3681
