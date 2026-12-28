@@ -1,16 +1,16 @@
 {
-  "checked_at": "2026-12-28T00:48:26+08:00",
+  "checked_at": "2026-12-29T04:38:38+08:00",
   "issues": [
-    {
-      "source": "Centaline article",
-      "period": "2026-10",
-      "url": "https://hk.centanet.com/info/property-news/研究報告/按揭合約登記統計分析-2026年10月-中銀整體市佔續低於三成創半年新低-上商首次進佔五大-估計全年二手私人住宅現樓按揭約2.7萬宗-創5年高位/195519",
-      "error": "Article returned no body text; observation remains unavailable"
-    },
     {
       "source": "Centaline article",
       "period": "2026-09",
       "url": "https://hk.centanet.com/info/property-news/研究報告/按揭合約登記統計分析-2026年9月-中銀整體市佔跌穿三成為5個月低位-匯豐則創近兩年高位-估計第四季二手私人住宅現樓按揭回落至約5,500宗/194950",
+      "error": "Article returned no body text; observation remains unavailable"
+    },
+    {
+      "source": "Centaline article",
+      "period": "2026-10",
+      "url": "https://hk.centanet.com/info/property-news/研究報告/按揭合約登記統計分析-2026年10月-中銀整體市佔續低於三成創半年新低-上商首次進佔五大-估計全年二手私人住宅現樓按揭約2.7萬宗-創5年高位/195519",
       "error": "Article returned no body text; observation remains unavailable"
     },
     {
@@ -39,7 +39,7 @@
   ],
   "new_private_months": [],
   "status": "partial",
-  "duration_seconds": 108.7,
+  "duration_seconds": 112.6,
   "coverage": {
     "Centaline": {
       "start": "2012-01",
@@ -67,19 +67,19 @@
   },
   "macro_checks": {
     "M3": {
-      "checked_at": "2026-12-28T00:48:13.040002+08:00",
+      "checked_at": "2026-12-29T04:38:24.173879+08:00",
       "source": "https://www.hkma.gov.hk/media/eng/doc/market-data-and-statistics/monthly-statistical-bulletin/T020201.xls"
     },
     "HSBC Prime": {
-      "checked_at": "2026-12-28T00:48:15.349019+08:00",
+      "checked_at": "2026-12-29T04:38:27.288239+08:00",
       "source": "https://www.hsbc.com.hk/investments/market-information/hk/lending-rate/",
       "current_rate": 5.125,
       "history_fresh": true
     },
     "HIBOR Daily": {
-      "checked_at": "2026-12-28T00:48:15.349089+08:00",
+      "checked_at": "2026-12-29T04:38:27.288289+08:00",
       "source": "https://www.hkab.org.hk/",
-      "expected_date": "2026-12-24",
+      "expected_date": "2026-12-28",
       "holidays_skipped": [
         "2026-12-25"
       ],
@@ -91,7 +91,7 @@
     }
   },
   "hkma_release_check": {
-    "checked_at": "2026-12-28T00:47:34+08:00",
+    "checked_at": "2026-12-29T04:37:45+08:00",
     "bulletin_live": true,
     "bulletin_url": "https://www.hkma.gov.hk/media/eng/doc/market-data-and-statistics/monthly-statistical-bulletin/T0307.xlsx",
     "bulletin_period": "2026-10",
@@ -165,15 +165,15 @@
       "fresh_records": 14
     },
     "HIBOR Daily": {
-      "latest": "2026-12-24",
-      "target": "2026-12-24",
+      "latest": "2026-12-28",
+      "target": "2026-12-28",
       "target_missing": false,
       "target_missing_fields": [],
       "fresh_target_missing": false,
-      "new_periods": 0,
+      "new_periods": 1,
       "filled_values": 0,
       "revised_values": 0,
-      "fresh_records": 3682
+      "fresh_records": 3683
     }
   }
 }
