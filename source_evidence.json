@@ -15798,5 +15798,29 @@
     "url": "https://www.centamortgage.com/information/detail/2026年11月樓按巿佔率分析_195580",
     "text": "資助性房屋按揭登記按月大升129%至1,509宗",
     "retrieval": "article_html"
+  },
+  {
+    "month": "2026-11",
+    "field": "私人住宅现楼宗数",
+    "value": 4079,
+    "url": "https://hk.centanet.com/info/property-news/研究報告/按揭合約登記統計分析-2026年11月-中銀整體市佔回升-惟仍未重上三成-首11個月資助房屋按揭已創24年新高/196095",
+    "text": "2026年11月登記私人住宅現樓按揭4,079宗",
+    "retrieval": "official_search"
+  },
+  {
+    "month": "2026-11",
+    "field": "现楼按揭宗数",
+    "value": 5857,
+    "url": "https://hk.centanet.com/info/property-news/研究報告/按揭合約登記統計分析-2026年11月-中銀整體市佔回升-惟仍未重上三成-首11個月資助房屋按揭已創24年新高/196095",
+    "text": "2026年11月登記樓宇按揭合約(不包括樓花)5,857宗",
+    "retrieval": "official_search"
+  },
+  {
+    "month": "2026-11",
+    "field": "资助房屋宗数",
+    "value": 1509,
+    "url": "https://hk.centanet.com/info/property-news/研究報告/按揭合約登記統計分析-2026年11月-中銀整體市佔回升-惟仍未重上三成-首11個月資助房屋按揭已創24年新高/196095",
+    "text": "11月登記居屋、夾屋、租置計劃按揭合約1,509宗",
+    "retrieval": "official_search"
   }
 ]
