@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-31T01:28:03+08:00",
+  "checked_at": "2027-01-01T01:43:09+08:00",
   "issues": [
     {
       "source": "Centaline article",
@@ -20,10 +20,9 @@
       "error": "Article returned no body text; observation remains unavailable"
     },
     {
-      "source": "Centaline article",
-      "period": "2026-08",
-      "url": "https://hk.centanet.com/info/property-news/研究報告/按揭合約登記統計分析-2026年8月-中銀整體市佔連續23個月蟬聯冠軍-資助房屋樓按率先突破去年全年數字-料整體樓宇及二手現樓按揭9月亦將升穿去年全年/194386",
-      "error": "Article returned no body text; observation remains unavailable"
+      "source": "Land Registry",
+      "period": "2026-12",
+      "error": "https://www.landreg.gov.hk/json/monthly_stat/stat1226/t1.json: curl: (22) The requested URL returned error: 404"
     },
     {
       "source": "HKAB daily HIBOR",
@@ -36,16 +35,20 @@
       "period": "2026-12-23",
       "url": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=23",
       "error": "Wrong HKAB fixing time"
+    },
+    {
+      "source": "HKAB daily HIBOR",
+      "period": "2026-12-31",
+      "url": "https://www.hkab.org.hk/api/hibor?year=2026&month=12&day=31",
+      "error": "Wrong HKAB fixing time"
     }
   ],
   "centaline_months": 179,
   "private_months": 179,
   "private_missing": [],
-  "new_private_months": [
-    "2026-11"
-  ],
+  "new_private_months": [],
   "status": "partial",
-  "duration_seconds": 109.5,
+  "duration_seconds": 115.7,
   "coverage": {
     "Centaline": {
       "start": "2012-01",
@@ -54,8 +57,8 @@
     },
     "HKMA": {
       "start": "2016-12",
-      "end": "2026-10",
-      "months": 119
+      "end": "2026-11",
+      "months": 120
     },
     "Land Registry": {
       "start": "2024-11",
@@ -71,79 +74,91 @@
   },
   "macro_checks": {
     "M3": {
-      "checked_at": "2026-12-31T01:27:47.829247+08:00",
+      "checked_at": "2027-01-01T01:42:51.520156+08:00",
       "source": "https://www.hkma.gov.hk/media/eng/doc/market-data-and-statistics/monthly-statistical-bulletin/T020201.xls"
     },
     "HSBC Prime": {
-      "checked_at": "2026-12-31T01:27:50.444851+08:00",
+      "checked_at": "2027-01-01T01:42:54.855152+08:00",
       "source": "https://www.hsbc.com.hk/investments/market-information/hk/lending-rate/",
       "current_rate": 5.125,
       "history_fresh": true
     },
     "HIBOR Daily": {
-      "checked_at": "2026-12-31T01:27:50.444906+08:00",
+      "checked_at": "2027-01-01T01:42:54.855191+08:00",
       "source": "https://www.hkab.org.hk/",
-      "expected_date": "2026-12-30",
+      "expected_date": "2026-12-31",
       "holidays_skipped": [
         "2026-12-25"
       ],
       "failed_dates": [
         "2026-12-18",
-        "2026-12-23"
+        "2026-12-23",
+        "2026-12-31"
       ],
       "history_fresh": true
     }
   },
   "hkma_release_check": {
-    "checked_at": "2026-12-31T01:27:16+08:00",
+    "checked_at": "2027-01-01T01:42:10+08:00",
     "bulletin_live": true,
     "bulletin_url": "https://www.hkma.gov.hk/media/eng/doc/market-data-and-statistics/monthly-statistical-bulletin/T0307.xlsx",
     "bulletin_period": "2026-10",
-    "period": "2026-10",
-    "published": "2026-11-30",
-    "release_url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/11/20261130-5/",
-    "annex_url": "https://www.hkma.gov.hk/media/eng/doc/key-information/press-release/2026/20261130e5a1.pdf",
-    "annex_sha256": "11e78d30067c957a1f36888c5d1c346b38f9583a7ae6bb76015807b0c51cbcaf",
-    "supplemented_periods": [],
+    "period": "2026-11",
+    "published": "2026-12-31",
+    "release_url": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/12/20261231-5/",
+    "annex_url": "https://www.hkma.gov.hk/media/eng/doc/key-information/press-release/2026/20261231e5a1.pdf",
+    "annex_sha256": "b8b647d43ff31e31a7321f81489ee80b44bfb9cc833b5cb938b29255faae1b1e",
+    "supplemented_periods": [
+      "2026-11"
+    ],
     "overlapping_field_differences": {}
   },
   "update_feedback": {
     "中原按揭": {
       "latest": "2026-11",
-      "target": "2026-11",
-      "target_missing": false,
-      "target_missing_fields": [],
-      "fresh_target_missing": false,
+      "target": "2026-12",
+      "target_missing": true,
+      "target_missing_fields": [
+        "现楼按揭宗数",
+        "楼花按揭宗数",
+        "私人住宅现楼宗数",
+        "资助房屋宗数"
+      ],
+      "fresh_target_missing": true,
       "new_periods": 0,
-      "filled_values": 1,
+      "filled_values": 0,
       "revised_values": 0,
       "fresh_records": 173
     },
     "HKMA": {
-      "latest": "2026-10",
-      "target": "2026-10",
-      "target_missing": false,
-      "target_missing_fields": [],
-      "fresh_target_missing": false,
-      "new_periods": 0,
-      "filled_values": 0,
-      "revised_values": 0,
-      "fresh_records": 119
-    },
-    "土地注册处": {
       "latest": "2026-11",
       "target": "2026-11",
       "target_missing": false,
       "target_missing_fields": [],
       "fresh_target_missing": false,
+      "new_periods": 1,
+      "filled_values": 0,
+      "revised_values": 0,
+      "fresh_records": 120
+    },
+    "土地注册处": {
+      "latest": "2026-11",
+      "target": "2026-12",
+      "target_missing": true,
+      "target_missing_fields": [
+        "楼宇按揭宗数",
+        "其他按揭法定押记宗数",
+        "撤销按揭宗数"
+      ],
+      "fresh_target_missing": true,
       "new_periods": 0,
       "filled_values": 0,
       "revised_values": 0,
-      "fresh_records": 24
+      "fresh_records": 23
     },
     "M3": {
       "latest": "2026-10",
-      "target": "2026-11",
+      "target": "2026-12",
       "target_missing": true,
       "target_missing_fields": [
         "港元M3(HK$Mn)",
@@ -168,11 +183,18 @@
     },
     "HIBOR Daily": {
       "latest": "2026-12-30",
-      "target": "2026-12-30",
-      "target_missing": false,
-      "target_missing_fields": [],
-      "fresh_target_missing": false,
-      "new_periods": 1,
+      "target": "2026-12-31",
+      "target_missing": true,
+      "target_missing_fields": [
+        "Overnight(%)",
+        "1 Week(%)",
+        "1 Month(%)",
+        "3 Months(%)",
+        "6 Months(%)",
+        "12 Months(%)"
+      ],
+      "fresh_target_missing": true,
+      "new_periods": 0,
       "filled_values": 0,
       "revised_values": 0,
       "fresh_records": 3685
