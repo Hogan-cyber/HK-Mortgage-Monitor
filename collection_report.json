@@ -1,16 +1,16 @@
 {
-  "checked_at": "2027-01-01T01:43:09+08:00",
+  "checked_at": "2027-01-02T01:57:25+08:00",
   "issues": [
-    {
-      "source": "Centaline article",
-      "period": "2026-11",
-      "url": "https://hk.centanet.com/info/property-news/研究報告/按揭合約登記統計分析-2026年11月-中銀整體市佔回升-惟仍未重上三成-首11個月資助房屋按揭已創24年新高/196095",
-      "error": "Article returned no body text; observation remains unavailable"
-    },
     {
       "source": "Centaline article",
       "period": "2026-10",
       "url": "https://hk.centanet.com/info/property-news/研究報告/按揭合約登記統計分析-2026年10月-中銀整體市佔續低於三成創半年新低-上商首次進佔五大-估計全年二手私人住宅現樓按揭約2.7萬宗-創5年高位/195519",
+      "error": "Article returned no body text; observation remains unavailable"
+    },
+    {
+      "source": "Centaline article",
+      "period": "2026-11",
+      "url": "https://hk.centanet.com/info/property-news/研究報告/按揭合約登記統計分析-2026年11月-中銀整體市佔回升-惟仍未重上三成-首11個月資助房屋按揭已創24年新高/196095",
       "error": "Article returned no body text; observation remains unavailable"
     },
     {
@@ -48,7 +48,7 @@
   "private_missing": [],
   "new_private_months": [],
   "status": "partial",
-  "duration_seconds": 115.7,
+  "duration_seconds": 120.7,
   "coverage": {
     "Centaline": {
       "start": "2012-01",
@@ -74,21 +74,22 @@
   },
   "macro_checks": {
     "M3": {
-      "checked_at": "2027-01-01T01:42:51.520156+08:00",
+      "checked_at": "2027-01-02T01:57:08.816931+08:00",
       "source": "https://www.hkma.gov.hk/media/eng/doc/market-data-and-statistics/monthly-statistical-bulletin/T020201.xls"
     },
     "HSBC Prime": {
-      "checked_at": "2027-01-01T01:42:54.855152+08:00",
+      "checked_at": "2027-01-02T01:57:11.303472+08:00",
       "source": "https://www.hsbc.com.hk/investments/market-information/hk/lending-rate/",
       "current_rate": 5.125,
       "history_fresh": true
     },
     "HIBOR Daily": {
-      "checked_at": "2027-01-01T01:42:54.855191+08:00",
+      "checked_at": "2027-01-02T01:57:11.303543+08:00",
       "source": "https://www.hkab.org.hk/",
       "expected_date": "2026-12-31",
       "holidays_skipped": [
-        "2026-12-25"
+        "2026-12-25",
+        "2027-01-01"
       ],
       "failed_dates": [
         "2026-12-18",
@@ -99,7 +100,7 @@
     }
   },
   "hkma_release_check": {
-    "checked_at": "2027-01-01T01:42:10+08:00",
+    "checked_at": "2027-01-02T01:56:26+08:00",
     "bulletin_live": true,
     "bulletin_url": "https://www.hkma.gov.hk/media/eng/doc/market-data-and-statistics/monthly-statistical-bulletin/T0307.xlsx",
     "bulletin_period": "2026-10",
@@ -136,7 +137,7 @@
       "target_missing": false,
       "target_missing_fields": [],
       "fresh_target_missing": false,
-      "new_periods": 1,
+      "new_periods": 0,
       "filled_values": 0,
       "revised_values": 0,
       "fresh_records": 120
